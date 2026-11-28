@@ -38,9 +38,9 @@ def _text_of(el) -> str:
         for child in list(node):
             ctag = _local(child.tag)
             if ctag == "xref":
-                # 引文/图表交叉引用：保留可见文字，去掉 [1] 这类编号
+                # 保留引文/图表编号：删掉它会让 quote 与出版方文本不一致
+                # （"Perturb-seq []" vs 原文 "Perturb-seq [1]"），证据就不再是逐字原文。
                 txt = "".join(child.itertext()).strip()
-                txt = re.sub(r"^[\[\(]?\d+(?:[,–\-]\d+)*[\]\)]?$", "", txt)
                 if txt:
                     parts.append(txt)
             elif ctag == "fn":
@@ -220,6 +220,22 @@ def _front_meta(root):
                     if m:
                         meta["license_url"] = m.group(0).rstrip(".,;)")
     return meta
+
+
+def all_text(xml_bytes: bytes) -> str:
+    """把整个 XML 的可见文本拼起来（**包括**被 SKIP_TAGS 跳过的块）。
+
+    用途：交叉核对时区分"这段文字在原文里根本不存在"（篡改/编造）与
+    "这段文字在被跳过的块里"（抽取策略差异，例如补充材料模板句）。
+    """
+    root = ET.fromstring(xml_bytes)
+    parts = []
+    for el in root.iter():
+        if el.text:
+            parts.append(el.text)
+        if el.tail:
+            parts.append(el.tail)
+    return re.sub(r"\s+", " ", "".join(parts)).strip()
 
 
 def parse_jats_file(path: str, source_id: str = "P1", **kw):

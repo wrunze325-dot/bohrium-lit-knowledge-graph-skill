@@ -2,10 +2,10 @@
  "schema": "litkg/selftest/v1",
  "skill": "lit-knowledge-graph",
  "version": "1.0.0",
- "generated_at": "2026-11-28T10:36:30+08:00",
+ "generated_at": "2026-11-28T11:00:59+08:00",
  "corpus": "合成两篇（虚构作者/数值），不读 examples/、不联网",
- "total": 48,
- "passed": 48,
+ "total": 51,
+ "passed": 51,
  "failed": 0,
  "status": "pass",
  "cases": [
@@ -37,7 +37,7 @@
   {
    "case": "P06 骨架图能生成",
    "ok": true,
-   "detail": "{\"ok\": true, \"nodes\": 6, \"edges\": 3, \"decisions\": 6, \"graph\": \"E:\\\\比赛专用\\\\knowledgegraph\\\\work\\\\selftest\\\\work\\\\graph.json\"}"
+   "detail": "{\"ok\": true, \"nodes\": 6, \"edges\": 3, \"decisions\": 6, \"graph\": \"tmp\\\\selftest_x\\\\work\\\\graph.json\"}"
   },
   {
    "case": "P08 自动拟题 ≥3 条",
@@ -248,6 +248,21 @@
    "case": "R05 核验陈旧时 status 被压到 partial 并记账",
    "ok": true,
    "detail": "status=partial kinds=['edge_conflicted', 'node_conflicted', 'query_undetermined', 'verification_stale']"
+  },
+  {
+   "case": "R06 XML 与材料一致时判 consistent 且不报 xml 警告",
+   "ok": true,
+   "detail": "rc=0 verdict=consistent warnings=['sha_from_file', 'sha_from_file']"
+  },
+  {
+   "case": "R07 段落只出现在被跳过的块里 → consistent + policy 警告（不算数据问题）",
+   "ok": true,
+   "detail": "verdict=consistent warnings=['sha_from_file', 'sha_from_file', 'xml_crosscheck_policy'] skipped=['sup-extra']"
+  },
+  {
+   "case": "R08 材料里有原文找不到的段落 → partial + xml_crosscheck（真问题要被抓）",
+   "ok": true,
+   "detail": "verdict=partial warnings=['sha_from_file', 'sha_from_file', 'xml_crosscheck'] not_found=['fake-1']"
   }
  ],
  "note": "这是**自测**结果，不是平台案例成绩。合成语料的数值与作者是虚构的，只用于验证脚本链条与缺陷检出能力。"

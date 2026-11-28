@@ -152,7 +152,7 @@ python3 scripts/kg_selftest.py --out /tmp/selftest --report /tmp/selftest_report
 echo $?      # 0 = 全部用例通过
 ```
 
-  它不读 `examples/`、不联网；内置合成语料跑通 parse→candidates→align→build→verify→query→export→assemble，做 27 种缺陷注入（每种断言被**指定的 K 编号**抓到）与 5 项健壮性（输入形状变体、空输入、缺 graph、陈旧核验、导出拒绝半成品）。仓库里的快照是 `tests/selftest_report.json`（`total=48, passed=48, status=pass`）。这是**自测**，不是案例成绩。
+  它不读 `examples/`、不联网；内置合成语料跑通 parse→candidates→align→build→verify→query→export→assemble，做 27 种缺陷注入（每种断言被**指定的 K 编号**抓到）与 8 项健壮性（输入形状变体、空输入、缺 graph、陈旧核验、导出拒绝半成品，以及 3 例 XML 交叉核对：一致 / 只出现在被跳过的块里 / 原文根本找不到）。仓库里的快照是 `tests/selftest_report.json`（`total=51, passed=51, status=pass`）。这是**自测**，不是案例成绩。
 
 2. **示例链路（冒烟）**：按 `examples/README.md` 跑一遍，`kg_verify.py` 在 assemble 之前会出现 K32（`report.md` 未生成）的 minor；assemble 后应得到 `status=success` 的 `result.json`（17 节点/13 边/6 查询）。
 

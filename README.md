@@ -57,16 +57,17 @@ python3 "$SKILL_DIR/scripts/kg_assemble.py"   --work "$WORK" --out "$OUT" --case
 | `scripts/kg_query.py` | 9 个查询模板 + 执行器（自动拟题或执行自定义 spec） |
 | `scripts/kg_export.py` | `nodes.csv`/`edges.csv`/`evidence.csv`/`graph.graphml`/`graph.dot`/`queries.md` |
 | `scripts/kg_assemble.py` | 按 `output_contract` 组装 `result.json` + 人读报告 + 产物清单 |
-| `scripts/kg_selftest.py` | 内置合成语料的全链路自测 + 27 种缺陷注入 |
+| `scripts/kg_selftest.py` | 内置合成语料的全链路自测 + 27 种缺陷注入 + XML 交叉核对 3 例 |
 | `resources/` | 实体类型（12）、关系词表（18）、字段字典、图谱 schema、证据规范、查询模板、结果模板 |
 | `examples/` | **合成**示例（虚构作者/数值），演示节点、边、对齐决策、查询长什么样 |
 | `docs/` | `USAGE` 操作 · `METHOD` 方法 · `QA` 核验口径 · `LIMITS` 限制 |
-| `tests/selftest_report.json` | 最近一次自测快照（48/48） |
+| `tests/selftest_report.json` | 最近一次自测快照（51/51） |
 
 ## 本地验证（**不是**平台成绩）
 
-- `scripts/kg_selftest.py`（内置合成语料，不读 `examples/`）：**48/48**
-  = 16 项正向链路 + 27 种缺陷注入（每种都断言被**指定的 K 编号**抓到）+ 5 项健壮性
+- `scripts/kg_selftest.py`（内置合成语料，不读 `examples/`）：**51/51**
+  = 16 项正向链路 + 27 种缺陷注入（每种都断言被**指定的 K 编号**抓到）+ 8 项健壮性
+  （输入形状变体、空输入、缺 graph、陈旧核验、导出拒绝半成品、XML 交叉核对 3 例）
   （输入字段名变体、空输入、缺 graph、陈旧核验、导出拒绝半成品）。
 - 两篇**真实开放获取**论文（Europe PMC 全文本 JATS XML，非合成）：
   - `PMC13629504` · Immunobiology 2026 · `10.1016/j.imbio.2026.153241` · CC BY-NC-ND 4.0 · 31 段

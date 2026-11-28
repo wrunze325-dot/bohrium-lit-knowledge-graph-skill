@@ -354,11 +354,20 @@ def main() -> int:
         return 2
 
     # ---- XML 交叉核对（secondary-publisher.xml）
+    # 判据是"material 的段落文本是否为该 XML 全文的连续子串"——这才是"有没有改字"。
+    # 抽取策略差异（组织方跳过整节、inline 渲染不同）不算不一致，只作为参考计数。
     xml_check = {"checked": False}
     if xml_path:
         try:
             doc = J.parse_jats_file(xml_path, source_id="XML")
-            xml_paras = {p["paragraph_id"]: p["text"] for p in doc["paragraphs"]}
+            xml_full = K.norm_space(" ".join(p["text"] for p in doc["paragraphs"]))
+            # 连被跳过的块一起拼出的"超集文本"：用来区分"原文里根本没有"与"在被跳过的块里"
+            try:
+                with open(xml_path, "rb") as fh:
+                    xml_all = J.all_text(fh.read())
+            except Exception:
+                xml_all = xml_full
+            xml_ids = {p["paragraph_id"] for p in doc["paragraphs"]}
             target = None
             for rec in ordered:
                 if rec.get("role") == "secondary":
@@ -366,23 +375,38 @@ def main() -> int:
                     break
             if target is None:
                 target = ordered[-1]
-            matched, missing, diff = 0, [], []
+            not_sub, policy_only, id_absent = [], [], []
             for p in target["paragraphs"]:
-                if p["paragraph_id"] in xml_paras:
-                    if K.norm_space(p["text"]) == K.norm_space(xml_paras[p["paragraph_id"]]):
-                        matched += 1
-                    else:
-                        diff.append(p["paragraph_id"])
+                text = p["text"]
+                if K.find_in_text(text, xml_full)[0]:
+                    continue
+                if K.find_in_text(text, xml_all)[0]:
+                    policy_only.append(p["paragraph_id"])   # 在被跳过的块里 → 策略差异
                 else:
-                    ok_any = any(K.find_in_text(p["text"][:200], x)[0] for x in xml_paras.values())
-                    (missing, diff)[0 if not ok_any else 1].append(p["paragraph_id"])
-            xml_check = {"checked": True, "source_id": target["source_id"],
-                         "xml_paragraphs": len(xml_paras), "material_paragraphs": len(target["paragraphs"]),
-                         "id_exact_match": matched, "text_differs": diff[:20],
-                         "id_absent_in_xml": missing[:20],
-                         "verdict": "consistent" if not diff and not missing else "partial"}
-            if diff or missing:
+                    not_sub.append(p["paragraph_id"])       # 原文里找不到 → 真问题
+                if p["paragraph_id"] not in xml_ids:
+                    id_absent.append(p["paragraph_id"])
+            n = len(target["paragraphs"])
+            xml_check = {
+                "checked": True, "source_id": target["source_id"],
+                "xml_paragraphs": len(doc["paragraphs"]), "material_paragraphs": n,
+                "id_exact_match": n - len(id_absent),
+                "text_is_contiguous_substring": n - len(not_sub) - len(policy_only),
+                "text_in_skipped_block": policy_only[:20],
+                "text_not_found_in_xml": not_sub[:20],
+                "id_absent_in_xml": id_absent[:20],
+                "verdict": "consistent" if not not_sub else "partial",
+                "policy_note": ("抽取策略差异不算不一致：①段落落在被跳过的块里（如补充材料模板句）→ "
+                                "记入 text_in_skipped_block；②只有『原文里任何位置都找不到这段文字』"
+                                "才判 partial。"),
+            }
+            if not_sub:
                 summary["warnings"].append({"kind": "xml_crosscheck", "detail": xml_check})
+            elif policy_only:
+                summary["warnings"].append({
+                    "kind": "xml_crosscheck_policy", "source_id": target["source_id"],
+                    "detail": f"{len(policy_only)} 段只出现在被跳过的块里（抽取策略差异，不是数据问题）",
+                    "paragraphs": policy_only[:10]})
         except Exception as exc:  # XML 坏了也不能挡住主流程
             xml_check = {"checked": False, "error": repr(exc)[:200]}
             summary["warnings"].append({"kind": "xml_parse_failed", "detail": repr(exc)[:200]})

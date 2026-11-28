@@ -808,6 +808,68 @@ def main() -> int:
            r4.get("status") == "partial" and "verification_stale" in kinds,
            f"status={r4.get('status')} kinds={sorted(kinds)}")
 
+    # ============================================ XML 交叉核对：策略差异 vs 真问题
+    from xml.sax.saxutils import escape as _xesc
+
+    def make_xml_input(tag, extras):
+        """造一份带 secondary-publisher.xml 的输入；extras 是追加到 P2 材料里的 (pid, text)。"""
+        d = os.path.join(base, "xml_" + tag)
+        os.makedirs(d, exist_ok=True)
+        p1 = {"source_id": "P1", "role": "primary", "doi": "10.0000/selftest.a",
+              "title": "Synthetic Study A (虚构)", "license": "CC BY 4.0",
+              "paragraphs": para_rows(P1, "P1")}
+        rows = para_rows(P2, "P2")
+        rows = rows + [{"paragraph_id": pid, "section": "Supplement", "section_id": "supp",
+                        "type": "body", "order": len(rows) + i + 1, "text": text}
+                       for i, (pid, text) in enumerate(extras)]
+        p2 = {"source_id": "P2", "role": "secondary", "doi": "10.0000/selftest.b",
+              "title": "Synthetic Study B (虚构)", "license": "CC BY 4.0", "paragraphs": rows}
+        K.write_json(os.path.join(d, "primary-material.json"), {"papers": [p1]})
+        K.write_json(os.path.join(d, "secondary-material.json"), {"papers": [p2]})
+        K.write_json(os.path.join(d, "case.json"), {"case_id": CASE_ID})
+        parts = ['<?xml version="1.0" encoding="UTF-8"?><article><front><article-meta>'
+                 '<article-id pub-id-type="doi">10.0000/selftest.b</article-id>'
+                 '<title-group><article-title>Synthetic Study B</article-title></title-group>'
+                 '</article-meta></front><body><sec id="s2"><title>Results</title>']
+        for pid, sec, typ, text in P2:
+            parts.append(f'<p id="{pid}">{_xesc(text)}</p>')
+        parts.append('</sec><supplementary-material><p id="sup-p1">'
+                     'The online version contains supplementary material available at '
+                     '10.0000/selftest.b.</p></supplementary-material></body></article>')
+        with open(os.path.join(d, "secondary-publisher.xml"), "w", encoding="utf-8") as fh:
+            fh.write("".join(parts))
+        return d
+
+    def crosscheck_of(tag, extras):
+        d = make_xml_input(tag, extras)
+        w = os.path.join(base, "work_xml_" + tag)
+        os.makedirs(w, exist_ok=True)
+        p = run("kg_parse.py", ["--input", d, "--out", w])
+        c = K.read_json(os.path.join(w, "corpus.json")) or {}
+        s = K.read_json(os.path.join(w, "parse_summary.json")) or {}
+        return p, (c.get("xml_crosscheck") or {}), [x.get("kind") for x in (s.get("warnings") or [])]
+
+    p, x, kinds = crosscheck_of("clean", [])
+    record("R06 XML 与材料一致时判 consistent 且不报 xml 警告",
+           p.returncode == 0 and x.get("verdict") == "consistent"
+           and not [k for k in kinds if str(k).startswith("xml_")],
+           f"rc={p.returncode} verdict={x.get('verdict')} warnings={kinds}")
+
+    boiler = "The online version contains supplementary material available at 10.0000/selftest.b."
+    p, x, kinds = crosscheck_of("policy", [("sup-extra", boiler)])
+    record("R07 段落只出现在被跳过的块里 → consistent + policy 警告（不算数据问题）",
+           x.get("verdict") == "consistent" and "xml_crosscheck_policy" in kinds
+           and "xml_crosscheck" not in kinds,
+           f"verdict={x.get('verdict')} warnings={kinds} "
+           f"skipped={x.get('text_in_skipped_block')}")
+
+    p, x, kinds = crosscheck_of("fake", [("fake-1", "This sentence exists nowhere in the source XML at all.")])
+    record("R08 材料里有原文找不到的段落 → partial + xml_crosscheck（真问题要被抓）",
+           x.get("verdict") == "partial" and "xml_crosscheck" in kinds
+           and "fake-1" in (x.get("text_not_found_in_xml") or []),
+           f"verdict={x.get('verdict')} warnings={kinds} "
+           f"not_found={x.get('text_not_found_in_xml')}")
+
     # ============================================ 汇总
     total = len(RESULTS)
     passed = sum(1 for r in RESULTS if r["ok"])

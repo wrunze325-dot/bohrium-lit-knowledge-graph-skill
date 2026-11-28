@@ -1,8 +1,12 @@
+<!-- 示例说明：本文件是**合成示例**在 export + assemble 之后的最终核验快照。
+     若在 assemble 之前跑 verify，K32（report.md 未生成）会是一个 minor，
+     此时显示 32/33 —— 那是流程顺序提示，不是数据错误。 -->
+
 # 机械核验报告 — PASS
 
 - case_id: `kg-selftest-001`
-- 通过：**32/33**（机械通过率 `0.9697`，`overall_kind=mechanical_ratio`）
-- blocking 未过：**0**；major 未过：**0**；minor：1
+- 通过：**33/33**（机械通过率 `1.0`，`overall_kind=mechanical_ratio`）
+- blocking 未过：**0**；major 未过：**0**；minor：0
 
 > `overall_kind=mechanical_ratio` 表示这是**机械核验通过率**，不是图谱正确的概率。
 
@@ -16,11 +20,9 @@
 
 （无）
 
-## minor — 1 项
+## minor — 0 项
 
-| 编号 | 问题 | 位置 | 怎么修 |
-|---|---|---|---|
-| K32 | report.md 未生成 | — | 跑 kg_assemble.py 生成人读报告 |
+（无）
 
 ## 通过项
 
@@ -57,6 +59,7 @@
 | K28 | 0 个节点的 papers 超出其 mention 覆盖范围 |
 | K30 | 节点 id 顺序与 (type,norm_key) 排序一致 |
 | K31 | 导出件齐全 |
+| K32 | report.md 存在 |
 | K33 | 0 个跨篇多别名节点没有对应合并依据 |
 
 ## 只能人工判断（脚本不判）

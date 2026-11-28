@@ -277,7 +277,7 @@ fixture 里的真实例子：A002 `C57BL/6J mice`(P1) vs `BALB/c mice`(P2) 判 `
 | 对齐 | 通常只合并，不记录“为什么不合并” | `merge` 与 `keep_separate` 同为决策，带 `basis`/`evidence`/`risk` | K19/K20/K33；`report.md` §3 的决策表 |
 | 查询 | 描述“可以怎么查” | spec 真执行，答案带子图/证据/`undetermined` | K21/K29；`queries.json` 的 `executed`/`evidence` |
 | 状态诚实 | “完成”是主观声明 | blocking 未清不得 success；核验陈旧自动压 partial；缺图也产出 failed | K23；`kg_assemble.py::_verification_is_stale` |
-| 可复算 | 每次生成不同，难 diff | 确定性 id 分配（3 个按排序键 + 1 个按输入顺序）+ `litkg/selftest/v1` 报告 | K30；`tests/selftest_report.json`（48/48） |
+| 可复算 | 每次生成不同，难 diff | 确定性 id 分配（3 个按排序键 + 1 个按输入顺序）+ `litkg/selftest/v1` 报告 | K30；`tests/selftest_report.json`（51/51） |
 | 预算 | 取决于模型调用次数 | 脚本本身 0 次模型调用；预算只花在 Agent 读/写上 | 脚本 import 列表只有标准库 |
 
 **在真实材料上的机制证据**（本地 fixture，非平台成绩；数字来源见 `USAGE.md` §5）：
