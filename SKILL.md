@@ -70,13 +70,13 @@ python3 "$SKILL_DIR/scripts/kg_align.py"      --work "$WORK"                 # �
 | `instance` | 具体实例（某批次细胞、某品系、某传代、某模型检查点、某数据切片） | **默认不合并** |
 
 名字里出现 `ATCC` / `RRID` / `CVCL` / `lot` / `batch` / `passage` / `P12` 这类标记时，
-脚本会自动升为 `instance`（K20 会抓跨篇误合）。
+`kg_align.py`（判候选时）与 `kg_build.py`（建节点时）会按此升为 `instance`；**你自己写进 `graph.json` 的节点脚本不会改写**——`level` 要自己写对，否则 K20 抓不到误合。
 
 ### 1.3 作者自述 ≠ 他人转述
 
 "**We** used / **our** results" → 证据强度 `direct`；
 "**Kim et al.** reported / previous studies showed" → `indirect`。
-`indirect` 的边 `confidence.level` 不得为 `high`。
+`indirect` 的边 `confidence.level` **建议**不要写成 `high`。注意：这一条**没有机械核验码**（`kg_verify.py` 不检查 `confidence`），靠人工判断。
 
 ### 1.4 不要抽出这些
 
@@ -187,7 +187,7 @@ python3 "$SKILL_DIR/scripts/kg_align.py"      --work "$WORK"                 # �
 ## 5. 五层：查得到、回得去（查询）
 
 ```bash
-python3 "$SKILL_DIR/scripts/kg_query.py" --work "$WORK" --propose   # 按图内容自动拟 5~6 条
+python3 "$SKILL_DIR/scripts/kg_query.py" --work "$WORK" --propose   # 按图内容自动拟 3~6 条（图越空条数越少，`--max-queries` 默认 6）
 python3 "$SKILL_DIR/scripts/kg_query.py" --work "$WORK"             # 真跑，落 queries.json
 ```
 
@@ -268,7 +268,7 @@ python3 "$SKILL_DIR/scripts/kg_assemble.py" --work "$WORK" --out "$OUT" --case /
 | K02 | `case_id` 与 `case.json` 一致 | blocking |
 | K03 | `source_id` 在 manifest 内、material 哈希一致 | blocking |
 | K04 | `paragraph_id` 真实存在 | blocking |
-| K05 | `quote` 是那一页那一段的**连续子串** | blocking |
+| K05 | `quote` 是那一段（`source_id` + `paragraph_id`）的**连续子串** | blocking |
 | K06 | quote 长度（<20 字符判过短） | major |
 | K07 | 每个节点至少一条 mention | blocking |
 | K08 | 同 type 下 `norm_key` 唯一（否则必须先对齐再合并） | blocking |
@@ -402,7 +402,7 @@ PY
 2. **抽取是判断，不是规则**。同一段话可以合法地抽成 3 条边或 6 条边；粒度取决于任务与下游用途。
 3. **不做图像理解**。图里画出来但图注没写的趋势不构成证据；本包也不提供图像像素。
 4. **不推断未报告的数值**。补充材料、底层数据、图像像素里的数值一律不补。
-5. **不做在线核验**。DOI 只查格式，不联网确认论文存在或版本是否更新。
+5. **不做在线核验，也不做 DOI 校验**。DOI 只是从元数据原样搬运；`kg_verify.py` 没有任何 DOI 检查（既不联网，也不校验语法）。K 表里没有这一项。
 6. **不评价论文对错**。图谱记录作者报告了什么；不重算实验、不判断结论是否为真。
 7. **两篇之间不合成结论**。跨篇只能"分列对照 + 对齐决策 + 冲突记录"。
 8. **预算约束**：评测环境 64 次模型请求 / 900 秒 / 单次 16384 tokens。
