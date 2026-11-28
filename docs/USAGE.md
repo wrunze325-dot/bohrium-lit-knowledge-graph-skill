@@ -84,7 +84,7 @@ python3 "$SKILL_DIR/scripts/kg_assemble.py"   --work /tmp/work --out /tmp/out \
 
 ### 1.2 (b) 只有两篇论文 JSON、没有 `case.json`
 
-**第一步：让材料文件被识别。** `kg_parse.py` 只按固定文件名找材料（`kg_parse.py:31-38`）：
+**第一步：让材料文件被识别。** `kg_parse.py` 只按固定文件名找材料（`kg_parse.py:34-36`）：
 
 | 语义 | 可接受的文件名 |
 |---|---|
@@ -165,7 +165,7 @@ python3 "$SKILL_DIR/scripts/kg_assemble.py"   --work "$WORK" --out "$OUT" --case
 
 所有脚本位于 `scripts/`，共享内核是 `kg_lib.py`。下表之后是每个脚本的详细参数与退出码。
 
-退出码只有三种约定：`0`=成功、`1`=成功但有未修的 major（**仅 `kg_verify.py`**；`kg_selftest.py` 用 `1` 表示有用例失败）、`2`=失败（输入不可解析/前置产物缺失/自校验不通过）。`kg_assemble.py` 恒返回 0（包括写出诚实的 `failed` 结果），只有未捕获异常才会非 0；`kg_jats.py` 是模块入口，异常时按 Python 默认非 0。
+退出码只有三种约定：`0`=成功、`1`=partial（有 major、无 blocking；**仅 `kg_verify.py`**；`kg_selftest.py` 用 `1` 表示有用例失败）、`2`=失败（输入不可解析/前置产物缺失/自校验不通过）。`kg_assemble.py` 恒返回 0（包括写出诚实的 `failed` 结果），只有未捕获异常才会非 0；`kg_jats.py` 是模块入口，异常时按 Python 默认非 0。
 
 | 脚本 | 作用 | 主要产物 | 退出码 |
 |---|---|---|---|
