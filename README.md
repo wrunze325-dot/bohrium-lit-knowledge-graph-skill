@@ -72,7 +72,7 @@ python3 "$SKILL_DIR/scripts/kg_assemble.py"   --work "$WORK" --out "$OUT" --case
   - `PMC13629504` · Immunobiology 2026 · `10.1016/j.imbio.2026.153241` · CC BY-NC-ND 4.0 · 31 段
   - `PMC13739966` · Human Cell 2026 · `10.1007/s13577-026-01456-3` · CC BY 4.0 · 35 段
   - 结果：**25 节点 / 20 边 / 10 条对齐决策（7 合并 + 3 明确不合并）/ 6 条查询（其中 3 条给出
-    "无法确定"）/ 机械核验 pass（32/33，唯一 minor 是 assemble 前 report.md 尚未生成）/
+    "无法确定"）/ 机械核验 **33/33 pass**（`mechanical_overall=1.0`，blocking/major/minor 全 0）/
     `result.json` status=`success`，`contract_mapping` 11 个键全部满足**。
 
 以上都是**本机本地运行结果，不是平台案例成绩**；平台案例由组织方提供，与本仓库无关。
