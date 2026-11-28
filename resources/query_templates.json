@@ -1,0 +1,85 @@
+{
+  "schema": "litkg/query_templates/v1",
+  "skill": "lit-knowledge-graph",
+  "version": "1.0.0",
+  "how_to_use": "在 <work>/queries_spec.json 里写 {\"queries\":[{\"question\":\"…\",\"template\":\"<id>\",\"params\":{…}}]}，然后跑 kg_query.py --work <work>。不写就直接跑 kg_query.py，它会按图内容自动拟（propose）。",
+  "minimum": 3,
+  "templates": [
+    {
+      "id": "shared_concept",
+      "zh": "同一概念在两篇里的出现与关系",
+      "params": {"term": "概念写法（必填，可用别名/全称）", "types": "可选，限定实体类型列表"},
+      "answers": "该概念在两篇各自以什么写法出现、连着哪些关系、有没有对齐决策、是否被合并",
+      "example_question": "「CRISPR-Cas9」在两篇论文里是否指同一对象？各自支撑它的原文是什么？",
+      "emits_undetermined_when": "只在一篇出现 / 没有对齐决策"
+    },
+    {
+      "id": "compare_shared_task",
+      "zh": "同任务/同数据集上的直接比较",
+      "params": {},
+      "answers": "哪些任务或数据集被两篇的方法同时触及；若没有，明确说没有直接比较",
+      "example_question": "两篇论文是否存在同一任务/数据集上的直接比较？",
+      "emits_undetermined_when": "没有共同任务 → 说明无法比较的原因"
+    },
+    {
+      "id": "method_provenance",
+      "zh": "方法的证据链与条件可比性",
+      "params": {"term": "方法/材料写法（必填）", "types": "可选"},
+      "answers": "该方法关联的所有边，按论文分列；两篇实验条件是否可比",
+      "example_question": "「RNA-seq」这个方法的证据链是什么？两篇的条件是否可比？",
+      "emits_undetermined_when": "另一篇没有该方法 / 条件文本不同"
+    },
+    {
+      "id": "metric_split",
+      "zh": "指标在两篇里各自报告的数值（不合并）",
+      "params": {"term": "指标写法（必填）"},
+      "answers": "按论文分列的记录条数与限定；fused=false，明确不合成一个结论",
+      "example_question": "「viability」在两篇里各自报告成什么？能否合并成一个结论？",
+      "emits_undetermined_when": "总是给出『跨篇数值可比性』的未定项"
+    },
+    {
+      "id": "contradictions",
+      "zh": "冲突/否定线索",
+      "params": {},
+      "answers": "contradicts 边、polarity=negate 的边、同一对象上方向相反的边",
+      "example_question": "两篇之间有没有方向相反或相互否定的结论？",
+      "emits_undetermined_when": "无冲突线索（明确说明『没有证据支持冲突』不等于『一致』）"
+    },
+    {
+      "id": "limitations",
+      "zh": "局限",
+      "params": {},
+      "answers": "所有 limitation 节点与被 has_limitation 指向的关系",
+      "example_question": "两篇论文各自报告了哪些局限？",
+      "emits_undetermined_when": "没有 limitation 节点"
+    },
+    {
+      "id": "neighbors",
+      "zh": "N 跳子图",
+      "params": {"start_node": "node_id 或 term", "hops": "跳数，默认 1"},
+      "answers": "以某节点为中心的邻域节点与边",
+      "example_question": "以 TP53 为中心，一跳内有哪些实体和关系？",
+      "emits_undetermined_when": "起点不存在"
+    },
+    {
+      "id": "keyword",
+      "zh": "原文关键词检索并映射回节点",
+      "params": {"terms": "词列表（全部命中才算命中）"},
+      "answers": "命中的段落（可回原文）+ 涉及节点/边",
+      "example_question": "原文里哪些段落同时提到 TP53 与 viability？",
+      "emits_undetermined_when": "没有任何段落同时命中"
+    },
+    {
+      "id": "alignment_report",
+      "zh": "对齐决策总览",
+      "params": {},
+      "answers": "合并了哪些、明确不合并哪些、各自依据",
+      "example_question": "跨篇候选同一概念里，哪些被判为同一实体，哪些被判为不同对象，依据是什么？",
+      "emits_undetermined_when": "没有任何对齐决策"
+    }
+  ],
+  "output_contract": {
+    "required_keys": ["query_id", "question", "executed", "answer", "nodes", "edges", "evidence", "undetermined"],
+    "rule": "executed 必须 true；evidence 非空且可回原文；至少一条查询的 undetermined 非空（『无法确定』要显式回答）；跨篇结果 fused=false。"
+  }
+}

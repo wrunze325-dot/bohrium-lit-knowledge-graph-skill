@@ -1,0 +1,34 @@
+{
+ "schema": "corpus-manifest/v1",
+ "corpus_id": "kg-selftest-001",
+ "papers": [
+  {
+   "source_id": "P1",
+   "role": "primary",
+   "doi": "10.0000/selftest.a",
+   "title": "Synthetic Study A (虚构)",
+   "authors": [
+    "Ann Synthetic"
+   ],
+   "year": 2020,
+   "license": "CC BY 4.0",
+   "material_file": "primary-material.json",
+   "paragraph_count": 8,
+   "sha256": "d6096d596d9bb57039ecbef8d9fa3f9ee5dfa383175538865587107ab71aa74c"
+  },
+  {
+   "source_id": "P2",
+   "role": "secondary",
+   "doi": "10.0000/selftest.b",
+   "title": "Synthetic Study B (虚构)",
+   "authors": [
+    "Bob Synthetic"
+   ],
+   "year": 2021,
+   "license": "CC BY 4.0",
+   "material_file": "secondary-material.json",
+   "paragraph_count": 5,
+   "sha256": "7c3e68b39b91502b774fdcea9ee88283fa5b788b35302c7833f8119e966f1140"
+  }
+ ]
+}

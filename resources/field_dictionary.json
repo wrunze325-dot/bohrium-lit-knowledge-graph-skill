@@ -1,0 +1,77 @@
+{
+  "schema": "litkg/field_dictionary/v1",
+  "skill": "lit-knowledge-graph",
+  "version": "1.0.0",
+  "read_this_first": "这是 graph.json / queries.json 每个字段的填写规则，以及『机器能查』与『只能人工判断』的分工。字段名的唯一真源仍是 SPEC.md §2。",
+  "legend": {
+    "machine": "kg_verify.py 会机械核验（对应 K 编号）",
+    "human": "脚本判不了，必须人工/评审判断"
+  },
+  "top_level": {
+    "schema": {"rule": "固定 litkg/graph/v1", "kind": "machine", "check": "K24"},
+    "case_id": {"rule": "逐字等于 /input/case.json 的 case_id", "kind": "machine", "check": "K02"},
+    "corpus.papers": {"rule": "原样抄 corpus.json，不改 DOILicense/哈希；根 DOI/title/authors 只属于第一篇", "kind": "machine", "check": "K03"},
+    "nodes": {"rule": "见 node 表", "kind": "machine", "check": "K07–K09"},
+    "edges": {"rule": "见 edge 表", "kind": "machine", "check": "K10–K18"},
+    "alignment.decisions": {"rule": "见 decision 表", "kind": "machine", "check": "K19/K20"},
+    "conflicts": {"rule": "每条须引用真实 edge/node 且其 status=conflicted", "kind": "machine", "check": "K25"},
+    "status": {"rule": "success | partial | failed；不得高于核验允许水平", "kind": "machine", "check": "K23"},
+    "status_reason": {"rule": "一句话说清为什么是这个 status；partial/failed 必须写清缺什么", "kind": "human", "check": null}
+  },
+  "node": {
+    "node_id": {"rule": "N001 起，按 (type,norm_key) 排序分配，重跑不变", "kind": "machine", "check": "K08/K30"},
+    "type": {"rule": "取 resources/entity_types.json 的 12 个 id 之一", "kind": "machine", "check": "K09"},
+    "name": {"rule": "原文最完整写法；不得是模型自造的概念名", "kind": "machine+human", "check": "K27"},
+    "norm_key": {"rule": "kg_lib.norm_key(name)：NFKC→小写→只留 [a-z0-9]；同 type 内唯一", "kind": "machine", "check": "K08"},
+    "level": {"rule": "type=类型概念（可跨篇共享）；instance=具体实例（默认不跨篇合并）", "kind": "machine", "check": "K20"},
+    "aliases": {"rule": "原文出现过的其它写法 + 出处；跨篇别名必须有对应决策", "kind": "machine", "check": "K33"},
+    "mentions": {"rule": "非空；每条含 source_id + paragraph_id + 该段连续 quote", "kind": "machine", "check": "K04/K05/K07/K26"},
+    "papers": {"rule": "由 mentions 推导，不得手写超出", "kind": "machine", "check": "K28"},
+    "attrs": {"rule": "自由补充（如 value/unit/catalog_no）；数值必须能在 quote 里找到", "kind": "machine", "check": "K17"},
+    "status": {"rule": "asserted | uncertain | conflicted；conflicted 必须出现在 conflicts[]", "kind": "machine", "check": "K25"}
+  },
+  "edge": {
+    "edge_id": {"rule": "E001 起，按 (subject,predicate,object) 排序分配", "kind": "machine", "check": "K30"},
+    "subject_id / object_id": {"rule": "必须是已存在 node_id；不得自环", "kind": "machine", "check": "K11/K13"},
+    "predicate": {"rule": "取 18 个受控关系之一；方向 subject→object", "kind": "machine", "check": "K10/K12"},
+    "polarity": {"rule": "affirm | negate | unknown；证据含否定线索时不得写 affirm（除非否定在 qualifiers.other）", "kind": "machine", "check": "K15"},
+    "modality": {"rule": "asserted | hedged | hypothesis；证据含 may/suggest 不得写 asserted", "kind": "machine", "check": "K15"},
+    "qualifiers": {
+      "rule": "scope/conditions/comparator/dataset/units/other；原文给了就填，且必须能在证据里找到",
+      "kind": "machine",
+      "check": "K16/K17"
+    },
+    "evidence": {"rule": "非空；普通边只能来自一篇论文（source_id 唯一）", "kind": "machine", "check": "K05/K18"},
+    "evidence[].support": {"rule": "direct | indirect | contextual", "kind": "human", "check": null},
+    "evidence[].strength": {"rule": "direct | indirect；indirect 时 confidence.level 不得 high", "kind": "machine", "check": null},
+    "evidence[].covers": {"rule": "说明这条证据覆盖了哪些要素（subject/predicate/object/qualifier/number…）", "kind": "human", "check": null},
+    "papers": {"rule": "该边涉及的论文（由 evidence 推导）", "kind": "machine", "check": "K18"},
+    "status": {"rule": "asserted | uncertain | conflicted", "kind": "machine", "check": "K25"},
+    "confidence.level": {"rule": "high | medium | low", "kind": "human", "check": null},
+    "confidence.basis": {"rule": "direct_quote | multi_mention | single_mention | inference | cross_paper_alignment", "kind": "machine", "check": null},
+    "confidence.reason": {"rule": "为什么是这个等级；一句话", "kind": "human", "check": null},
+    "dup_of": {"rule": "完全重复的三元组必须指向首条", "kind": "machine", "check": "K14"}
+  },
+  "decision": {
+    "decision_id": {"rule": "A001 起", "kind": "machine", "check": null},
+    "action": {"rule": "merge | keep_separate", "kind": "machine", "check": "K19"},
+    "level": {"rule": "type | instance", "kind": "machine", "check": "K20"},
+    "left / right": {"rule": "各自 source_id + node_id + name", "kind": "machine", "check": "K19"},
+    "basis": {"rule": "取 kg_lib.ALIGN_BASIS 的值，可多选；写 merge 必须有可解释的 basis", "kind": "machine", "check": "K19"},
+    "evidence": {"rule": "两侧各自至少一条可回原文的证据；merge 必须跨两篇", "kind": "machine", "check": "K19"},
+    "reason": {"rule": "一句话说清为什么同/为什么不同", "kind": "human", "check": null},
+    "risk": {"rule": "合并错了会怎样（keep_separate 也一样要写）", "kind": "human", "check": null},
+    "merged_into": {"rule": "action=merge 时指向保留的 node_id", "kind": "machine", "check": null}
+  },
+  "query": {
+    "query_id": {"rule": "Q1 起", "kind": "machine", "check": null},
+    "question": {"rule": "自然语言问题；应当是真实能问出来的问题", "kind": "human", "check": null},
+    "template": {"rule": "取 resources/query_templates.json 的 id", "kind": "machine", "check": "K21"},
+    "executed": {"rule": "必须 true（本 Skill 的查询是真的跑了）", "kind": "machine", "check": "K21"},
+    "answer": {"rule": "直接回答问题；含条件与限定；不得只说『见上文』", "kind": "human", "check": "K21"},
+    "nodes / edges": {"rule": "必须真实存在于 graph.json", "kind": "machine", "check": "K21"},
+    "evidence": {"rule": "非空，逐条可回原文", "kind": "machine", "check": "K05/K21"},
+    "undetermined": {"rule": "what/why/how_to_resolve；至少一条查询要有非空 undetermined", "kind": "machine", "check": "K21/K29"},
+    "fused": {"rule": "跨篇结果必须 false，表示没有把两篇合成一个结论", "kind": "human", "check": null}
+  }
+}

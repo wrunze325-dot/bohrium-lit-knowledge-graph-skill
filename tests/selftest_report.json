@@ -1,0 +1,254 @@
+{
+ "schema": "litkg/selftest/v1",
+ "skill": "lit-knowledge-graph",
+ "version": "1.0.0",
+ "generated_at": "2026-11-28T10:21:15+08:00",
+ "corpus": "合成两篇（虚构作者/数值），不读 examples/、不联网",
+ "total": 48,
+ "passed": 48,
+ "failed": 0,
+ "status": "pass",
+ "cases": [
+  {
+   "case": "P01 kg_parse 解析两篇合成语料",
+   "ok": true,
+   "detail": "rc=0 paragraphs=13 期望 13"
+  },
+  {
+   "case": "P02 primary/secondary 角色未错位",
+   "ok": true,
+   "detail": "{'P1': 'primary', 'P2': 'secondary'}"
+  },
+  {
+   "case": "P03 候选句与提及非空",
+   "ok": true,
+   "detail": "candidates=13 mentions=33"
+  },
+  {
+   "case": "P04 对齐能识别 CRISPR-Cas9 / CRISPR/Cas9 同形变体",
+   "ok": true,
+   "detail": "merge=6"
+  },
+  {
+   "case": "P05 每条自动决策都带两侧证据",
+   "ok": true,
+   "detail": "decisions=6"
+  },
+  {
+   "case": "P06 骨架图能生成",
+   "ok": true,
+   "detail": "{\"ok\": true, \"nodes\": 6, \"edges\": 3, \"decisions\": 6, \"graph\": \"E:\\\\比赛专用\\\\knowledgegraph\\\\work\\\\selftest\\\\work\\\\graph.json\"}"
+  },
+  {
+   "case": "P08 自动拟题 ≥3 条",
+   "ok": true,
+   "detail": "proposed=6"
+  },
+  {
+   "case": "P09 查询真执行且 ≥3 条",
+   "ok": true,
+   "detail": "executed=6"
+  },
+  {
+   "case": "P10 至少一条查询给出『无法确定』",
+   "ok": true,
+   "detail": "with_undetermined=2"
+  },
+  {
+   "case": "P11 查询证据可回原文",
+   "ok": true,
+   "detail": "0 条无证据"
+  },
+  {
+   "case": "P12 导出 CSV/GraphML 且 GraphML 可解析、节点数一致",
+   "ok": true,
+   "detail": "{\"ok\": true, \"nodes\": 17, \"edges\": 13, \"queries\": 6, \"files\": 9, \"verified\": {\"nodes_csv\": {\"rows\": 17, \"expected\": 17, \"header_ok\": true, \"ok\": true}, \"edges_c"
+  },
+  {
+   "case": "P07 金标准图机械核验通过（无 blocking/major）",
+   "ok": true,
+   "detail": "rc=0 fail=['K32']"
+  },
+  {
+   "case": "P13 assemble 产出 success 且 case_id 正确",
+   "ok": true,
+   "detail": "status=success rc=0"
+  },
+  {
+   "case": "P14 output_contract 全部键有交代",
+   "ok": true,
+   "detail": "keys=['alignment', 'coverage', 'graph', 'queries', 'status', 'uncertainties']"
+  },
+  {
+   "case": "P15 result.json 含全部顶层字段",
+   "ok": true,
+   "detail": "['artifacts', 'case_id', 'conflicts', 'contract_mapping', 'corpus', 'coverage', 'generated_at', 'generated_by', 'graph', 'honesty', 'queries', 'schema', 'status', 'status_reason', 'uncertainties', 've"
+  },
+  {
+   "case": "P16 核验确定性（连跑两次失败集合一致）",
+   "ok": true,
+   "detail": "[] vs []"
+  },
+  {
+   "case": "D01 节点无 mention → K07",
+   "ok": true,
+   "detail": "实际触发 ['K07', 'K23', 'K27']"
+  },
+  {
+   "case": "D02 编造段落 id → K04",
+   "ok": true,
+   "detail": "实际触发 ['K04', 'K23', 'K26']"
+  },
+  {
+   "case": "D03 quote 被改写 → K05",
+   "ok": true,
+   "detail": "实际触发 ['K05', 'K23']"
+  },
+  {
+   "case": "D04 quote 过短 → K06",
+   "ok": true,
+   "detail": "实际触发 ['K06']"
+  },
+  {
+   "case": "D05 同 type 同 norm_key 重复节点 → K08",
+   "ok": true,
+   "detail": "实际触发 ['K08', 'K23']"
+  },
+  {
+   "case": "D06 非法实体类型 → K09",
+   "ok": true,
+   "detail": "实际触发 ['K09', 'K23']"
+  },
+  {
+   "case": "D07 非法谓词 → K10",
+   "ok": true,
+   "detail": "实际触发 ['K10', 'K23']"
+  },
+  {
+   "case": "D08 边端点不存在 → K11",
+   "ok": true,
+   "detail": "实际触发 ['K11', 'K23']"
+  },
+  {
+   "case": "D09 方向/类型不合法 → K12",
+   "ok": true,
+   "detail": "实际触发 ['K12']"
+  },
+  {
+   "case": "D10 自环 → K13",
+   "ok": true,
+   "detail": "实际触发 ['K12', 'K13']"
+  },
+  {
+   "case": "D11 重复三元组无 dup_of → K14",
+   "ok": true,
+   "detail": "实际触发 ['K14', 'K23']"
+  },
+  {
+   "case": "D12 否定丢失 → K15",
+   "ok": true,
+   "detail": "实际触发 ['K15']"
+  },
+  {
+   "case": "D13 情态被升级 → K15",
+   "ok": true,
+   "detail": "实际触发 ['K15']"
+  },
+  {
+   "case": "D14 qualifier 不在原文 → K16",
+   "ok": true,
+   "detail": "实际触发 ['K16']"
+  },
+  {
+   "case": "D15 数字在证据里找不到 → K17",
+   "ok": true,
+   "detail": "实际触发 ['K17']"
+  },
+  {
+   "case": "D16 普通边混入两篇证据 → K18",
+   "ok": true,
+   "detail": "实际触发 ['K18', 'K23']"
+  },
+  {
+   "case": "D17 对齐决策无证据 → K19",
+   "ok": true,
+   "detail": "实际触发 ['K19', 'K23']"
+  },
+  {
+   "case": "D18 instance 跨篇误合 → K20",
+   "ok": true,
+   "detail": "实际触发 ['K20']"
+  },
+  {
+   "case": "D19 success 但带 blocking → K23",
+   "ok": true,
+   "detail": "实际触发 ['K07', 'K23', 'K27']"
+  },
+  {
+   "case": "D20 缺 schema 顶层键 → K24",
+   "ok": true,
+   "detail": "实际触发 ['K24']"
+  },
+  {
+   "case": "D21 conflicts 引用未标 conflicted → K25",
+   "ok": true,
+   "detail": "实际触发 ['K25']"
+  },
+  {
+   "case": "D22 papers 超出 mentions → K28",
+   "ok": true,
+   "detail": "实际触发 ['K20', 'K28']"
+  },
+  {
+   "case": "D23 节点名不在证据里 → K27",
+   "ok": true,
+   "detail": "实际触发 ['K27']"
+  },
+  {
+   "case": "D24 case_id 不一致 → K02",
+   "ok": true,
+   "detail": "实际触发 ['K02', 'K23']"
+  },
+  {
+   "case": "D25 查询少于 3 条 → K21",
+   "ok": true,
+   "detail": "实际触发 ['K21', 'K23', 'K29']"
+  },
+  {
+   "case": "D26 查询引用不存在的节点 → K21",
+   "ok": true,
+   "detail": "实际触发 ['K21', 'K23']"
+  },
+  {
+   "case": "D27 没有任何『无法确定』 → K29",
+   "ok": true,
+   "detail": "实际触发 ['K29']"
+  },
+  {
+   "case": "R01 输入字段名变体仍能解析",
+   "ok": true,
+   "detail": "rc=0 paragraphs=13"
+  },
+  {
+   "case": "R02 空输入诚实失败（rc=2，不编内容）",
+   "ok": true,
+   "detail": "rc=2"
+  },
+  {
+   "case": "R03 缺 graph.json 时 result.json 诚实 failed",
+   "ok": true,
+   "detail": "status=failed"
+  },
+  {
+   "case": "R04 缺 graph.json 时 export 拒绝产出半成品（rc=2）",
+   "ok": true,
+   "detail": "rc=2"
+  },
+  {
+   "case": "R05 核验陈旧时 status 被压到 partial 并记账",
+   "ok": true,
+   "detail": "status=partial kinds=['edge_conflicted', 'node_conflicted', 'query_undetermined', 'verification_stale']"
+  }
+ ],
+ "note": "这是**自测**结果，不是平台案例成绩。合成语料的数值与作者是虚构的，只用于验证脚本链条与缺陷检出能力。"
+}

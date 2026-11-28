@@ -1,0 +1,19 @@
+{
+ "case_id": "kg-selftest-001",
+ "source": {
+  "type": "corpus"
+ },
+ "coverage": {
+  "scope": "full_text"
+ },
+ "output_contract": {
+  "required_fields": [
+   "graph",
+   "queries",
+   "alignment",
+   "status",
+   "coverage",
+   "uncertainties"
+  ]
+ }
+}

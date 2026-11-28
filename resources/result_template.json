@@ -1,0 +1,68 @@
+{
+  "schema": "litkg/result/v1",
+  "case_id": "<逐字来自 /input/case.json>",
+  "status": "partial",
+  "status_reason": "<一句话：为什么是 success/partial/failed；partial 必须写清缺什么>",
+  "generated_by": "lit-knowledge-graph 1.0.0",
+  "generated_at": "<ISO8601 带时区>",
+  "corpus": {
+    "papers": [
+      {
+        "source_id": "P1",
+        "role": "primary",
+        "doi": "<原样>",
+        "title": "<原样>",
+        "authors": ["<原样>"],
+        "year": 2020,
+        "venue": "<原样或 null>",
+        "license": "<原样>",
+        "license_url": "<原样或 null>",
+        "material_file": "primary-material.json",
+        "sha256": "<实际文件哈希>",
+        "sha_ok": true,
+        "paragraph_count": 0
+      }
+    ],
+    "xml_crosscheck": {"checked": false, "note": "<secondary-publisher.xml 的核对结果或未提供>"}
+  },
+  "graph": {
+    "nodes": [],
+    "edges": [],
+    "alignment": {"decisions": [], "merge_count": 0, "keep_separate_count": 0},
+    "stats": {"nodes": 0, "edges": 0}
+  },
+  "queries": [],
+  "conflicts": [],
+  "uncertainties": [],
+  "coverage": {
+    "scope": "full_text",
+    "included_sections": [],
+    "excluded_sections": [],
+    "reason": "<哪些章节有证据落地、哪些没覆盖、为什么>"
+  },
+  "verification": {
+    "status": "pass",
+    "counts": {"blocking": 0, "major": 0, "minor": 0},
+    "checks_passed": 0,
+    "checks_total": 0,
+    "mechanical_overall": 0.0,
+    "overall_kind": "mechanical_ratio",
+    "report": "verify_report.md",
+    "blocking_failures": [],
+    "major_failures": []
+  },
+  "contract_mapping": {
+    "<case.json 的 output_contract 每个键>": {
+      "satisfied": true,
+      "produced_by": "<相对路径或路径#字段>",
+      "note": null
+    }
+  },
+  "artifacts": [],
+  "honesty": [
+    "位置口径是 JATS 段落 id，不是 PDF 页码；本包没有 PDF 页码，不编造页码。",
+    "跨篇结果一律按论文分列（fused=false）；没有把两篇的条件/样本/数值合成一个结论。",
+    "机械核验通过率（overall_kind=mechanical_ratio）不是图谱语义正确性的概率。",
+    "未报告/无法判断的内容写在 uncertainties 与 queries[].undetermined，没有写成事实。"
+  ]
+}

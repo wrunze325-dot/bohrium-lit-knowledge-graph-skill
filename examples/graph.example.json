@@ -1,0 +1,1197 @@
+{
+ "schema": "litkg/graph/v1",
+ "case_id": "kg-selftest-001",
+ "corpus": {
+  "papers": [
+   {
+    "source_id": "P1",
+    "role": "primary",
+    "doi": "10.0000/selftest.a"
+   },
+   {
+    "source_id": "P2",
+    "role": "secondary",
+    "doi": "10.0000/selftest.b"
+   }
+  ]
+ },
+ "nodes": [
+  {
+   "type": "method",
+   "name": "CRISPR-Cas9",
+   "level": "type",
+   "aliases": [
+    {
+     "surface": "CRISPR/Cas9",
+     "source_id": "P2",
+     "paragraph_id": "ab-p1"
+    }
+   ],
+   "mentions": [
+    {
+     "source_id": "P1",
+     "paragraph_id": "m1-p2",
+     "quote": "CRISPR-Cas9 ribonucleoproteins were delivered into HeLa cells by lentiviral transduction.",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ],
+     "surface": "CRISPR-Cas9"
+    },
+    {
+     "source_id": "P2",
+     "paragraph_id": "ab-p1",
+     "quote": "CRISPR/Cas9 editing of TP53 in HeLa cells did not reduce viability (p = 0.62).",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ],
+     "surface": "CRISPR/Cas9"
+    }
+   ],
+   "papers": [
+    "P1",
+    "P2"
+   ],
+   "status": "asserted",
+   "norm_key": "crispr-cas9",
+   "attrs": {},
+   "node_id": "N011"
+  },
+  {
+   "type": "material",
+   "name": "HeLa cells (ATCC CCL-2, passage 12)",
+   "level": "instance",
+   "aliases": [],
+   "mentions": [
+    {
+     "source_id": "P1",
+     "paragraph_id": "m1-p1",
+     "quote": "HeLa cells (ATCC CCL-2, passage 12) were cultured in DMEM with 10% FBS at 37 °C.",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ],
+     "surface": "HeLa cells (ATCC CCL-2, passage 12)"
+    }
+   ],
+   "papers": [
+    "P1"
+   ],
+   "status": "asserted",
+   "norm_key": "hela-cells-atcc-ccl-2-passage-12",
+   "attrs": {},
+   "node_id": "N008"
+  },
+  {
+   "type": "material",
+   "name": "HeLa cells",
+   "level": "type",
+   "aliases": [],
+   "mentions": [
+    {
+     "source_id": "P1",
+     "paragraph_id": "abs-p1",
+     "quote": "We used CRISPR-Cas9 to knock out TP53 in HeLa cells and measured viability.",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ],
+     "surface": "HeLa cells"
+    },
+    {
+     "source_id": "P2",
+     "paragraph_id": "ab-p1",
+     "quote": "CRISPR/Cas9 editing of TP53 in HeLa cells did not reduce viability (p = 0.62).",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ],
+     "surface": "HeLa cells"
+    }
+   ],
+   "papers": [
+    "P1",
+    "P2"
+   ],
+   "status": "asserted",
+   "norm_key": "hela-cells",
+   "attrs": {},
+   "node_id": "N007"
+  },
+  {
+   "type": "material",
+   "name": "TP53",
+   "level": "type",
+   "aliases": [],
+   "mentions": [
+    {
+     "source_id": "P1",
+     "paragraph_id": "abs-p1",
+     "quote": "We used CRISPR-Cas9 to knock out TP53 in HeLa cells and measured viability.",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ],
+     "surface": "TP53"
+    },
+    {
+     "source_id": "P2",
+     "paragraph_id": "ab-p1",
+     "quote": "CRISPR/Cas9 editing of TP53 in HeLa cells did not reduce viability (p = 0.62).",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ],
+     "surface": "TP53"
+    }
+   ],
+   "papers": [
+    "P1",
+    "P2"
+   ],
+   "status": "asserted",
+   "norm_key": "tp53",
+   "attrs": {},
+   "node_id": "N009"
+  },
+  {
+   "type": "method",
+   "name": "TP53 knockout",
+   "level": "type",
+   "aliases": [],
+   "mentions": [
+    {
+     "source_id": "P1",
+     "paragraph_id": "r1-p1",
+     "quote": "TP53 knockout reduced viability by 42% compared with non-targeting controls (p < 0.01).",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ],
+     "surface": "TP53 knockout"
+    }
+   ],
+   "papers": [
+    "P1"
+   ],
+   "status": "asserted",
+   "norm_key": "tp53-knockout",
+   "attrs": {},
+   "node_id": "N014"
+  },
+  {
+   "type": "metric",
+   "name": "viability",
+   "level": "type",
+   "aliases": [],
+   "mentions": [
+    {
+     "source_id": "P1",
+     "paragraph_id": "r1-p1",
+     "quote": "TP53 knockout reduced viability by 42% compared with non-targeting controls (p < 0.01).",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ],
+     "surface": "viability"
+    },
+    {
+     "source_id": "P2",
+     "paragraph_id": "ab-p1",
+     "quote": "CRISPR/Cas9 editing of TP53 in HeLa cells did not reduce viability (p = 0.62).",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ],
+     "surface": "viability"
+    }
+   ],
+   "papers": [
+    "P1",
+    "P2"
+   ],
+   "status": "asserted",
+   "norm_key": "viability",
+   "attrs": {},
+   "node_id": "N015"
+  },
+  {
+   "type": "finding",
+   "name": "reduced viability by 42%",
+   "level": "type",
+   "aliases": [],
+   "mentions": [
+    {
+     "source_id": "P1",
+     "paragraph_id": "r1-p1",
+     "quote": "TP53 knockout reduced viability by 42% compared with non-targeting controls (p < 0.01).",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ],
+     "surface": "reduced viability by 42%"
+    }
+   ],
+   "papers": [
+    "P1"
+   ],
+   "status": "asserted",
+   "attrs": {
+    "value": "42",
+    "unit": "%"
+   },
+   "norm_key": "reduced-viability-by-42",
+   "node_id": "N005"
+  },
+  {
+   "type": "conclusion",
+   "name": "TP53 loss impairs proliferation",
+   "level": "type",
+   "aliases": [],
+   "mentions": [
+    {
+     "source_id": "P1",
+     "paragraph_id": "d1-p1",
+     "quote": "These results suggest that TP53 loss impairs proliferation.",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ],
+     "surface": "TP53 loss impairs proliferation"
+    }
+   ],
+   "papers": [
+    "P1"
+   ],
+   "status": "conflicted",
+   "norm_key": "tp53-loss-impairs-proliferation",
+   "attrs": {},
+   "node_id": "N002"
+  },
+  {
+   "type": "conclusion",
+   "name": "TP53 loss did not impair proliferation",
+   "level": "type",
+   "aliases": [],
+   "mentions": [
+    {
+     "source_id": "P2",
+     "paragraph_id": "s2-p3",
+     "quote": "In contrast to earlier reports, TP53 loss did not impair proliferation.",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ],
+     "surface": "TP53 loss did not impair proliferation"
+    }
+   ],
+   "papers": [
+    "P2"
+   ],
+   "status": "conflicted",
+   "norm_key": "tp53-loss-did-not-impair-proliferation",
+   "attrs": {},
+   "node_id": "N001"
+  },
+  {
+   "type": "finding",
+   "name": "reduced proliferation after TP53 loss",
+   "level": "type",
+   "aliases": [],
+   "mentions": [
+    {
+     "source_id": "P1",
+     "paragraph_id": "r1-p3",
+     "quote": "This is consistent with Kim et al., who reported reduced proliferation after TP53 loss.",
+     "support": "indirect",
+     "strength": "indirect",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ],
+     "surface": "reduced proliferation after TP53 loss"
+    }
+   ],
+   "papers": [
+    "P1"
+   ],
+   "status": "asserted",
+   "norm_key": "reduced-proliferation-after-tp53-loss",
+   "attrs": {},
+   "node_id": "N004"
+  },
+  {
+   "type": "researcher",
+   "name": "Kim et al.",
+   "level": "type",
+   "aliases": [],
+   "mentions": [
+    {
+     "source_id": "P1",
+     "paragraph_id": "r1-p3",
+     "quote": "This is consistent with Kim et al., who reported reduced proliferation after TP53 loss.",
+     "support": "indirect",
+     "strength": "indirect",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ],
+     "surface": "Kim et al."
+    }
+   ],
+   "papers": [
+    "P1"
+   ],
+   "status": "asserted",
+   "norm_key": "kim-et-al",
+   "attrs": {},
+   "node_id": "N016"
+  },
+  {
+   "type": "limitation",
+   "name": "only one cell line was tested",
+   "level": "type",
+   "aliases": [],
+   "mentions": [
+    {
+     "source_id": "P1",
+     "paragraph_id": "d1-p2",
+     "quote": "A limitation of this study is that only one cell line was tested.",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ],
+     "surface": "only one cell line was tested"
+    }
+   ],
+   "papers": [
+    "P1"
+   ],
+   "status": "asserted",
+   "norm_key": "only-one-cell-line-was-tested",
+   "attrs": {},
+   "node_id": "N006"
+  },
+  {
+   "type": "method",
+   "name": "CellTiter-Glo assay",
+   "level": "type",
+   "aliases": [],
+   "mentions": [
+    {
+     "source_id": "P1",
+     "paragraph_id": "r1-p2",
+     "quote": "Viability was measured by CellTiter-Glo assay at 72 h after transduction.",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ],
+     "surface": "CellTiter-Glo assay"
+    }
+   ],
+   "papers": [
+    "P1"
+   ],
+   "status": "asserted",
+   "norm_key": "celltiter-glo-assay",
+   "attrs": {},
+   "node_id": "N010"
+  },
+  {
+   "type": "method",
+   "name": "electroporation",
+   "level": "type",
+   "aliases": [],
+   "mentions": [
+    {
+     "source_id": "P2",
+     "paragraph_id": "s2-p1",
+     "quote": "We performed electroporation of Cas9 ribonucleoproteins into HeLa cells rather than lentiviral transduction.",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ],
+     "surface": "electroporation"
+    }
+   ],
+   "papers": [
+    "P2"
+   ],
+   "status": "asserted",
+   "norm_key": "electroporation",
+   "attrs": {},
+   "node_id": "N012"
+  },
+  {
+   "type": "method",
+   "name": "lentiviral transduction",
+   "level": "type",
+   "aliases": [],
+   "mentions": [
+    {
+     "source_id": "P1",
+     "paragraph_id": "m1-p2",
+     "quote": "CRISPR-Cas9 ribonucleoproteins were delivered into HeLa cells by lentiviral transduction.",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ],
+     "surface": "lentiviral transduction"
+    }
+   ],
+   "papers": [
+    "P1"
+   ],
+   "status": "asserted",
+   "norm_key": "lentiviral-transduction",
+   "attrs": {},
+   "node_id": "N013"
+  },
+  {
+   "type": "task",
+   "name": "knock out TP53",
+   "level": "type",
+   "aliases": [],
+   "mentions": [
+    {
+     "source_id": "P2",
+     "paragraph_id": "s2-p4",
+     "quote": "The goal of this task was to knock out TP53 and measure viability.",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ],
+     "surface": "knock out TP53"
+    }
+   ],
+   "papers": [
+    "P2"
+   ],
+   "status": "asserted",
+   "norm_key": "knock-out-tp53",
+   "attrs": {},
+   "node_id": "N017"
+  },
+  {
+   "type": "condition",
+   "name": "20 µM for 24 h",
+   "level": "type",
+   "aliases": [],
+   "mentions": [
+    {
+     "source_id": "P2",
+     "paragraph_id": "s2-p2",
+     "quote": "Cas9 complexes were used at 20 µM for 24 h.",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ],
+     "surface": "20 µM for 24 h"
+    }
+   ],
+   "papers": [
+    "P2"
+   ],
+   "status": "asserted",
+   "norm_key": "20-microm-for-24-h",
+   "attrs": {},
+   "node_id": "N003"
+  }
+ ],
+ "edges": [
+  {
+   "subject_id": "N011",
+   "predicate": "uses_material",
+   "object_id": "N007",
+   "polarity": "affirm",
+   "modality": "asserted",
+   "qualifiers": {
+    "scope": null,
+    "conditions": null,
+    "comparator": null,
+    "dataset": null,
+    "units": null,
+    "other": null
+   },
+   "evidence": [
+    {
+     "source_id": "P1",
+     "paragraph_id": "abs-p1",
+     "quote": "We used CRISPR-Cas9 to knock out TP53 in HeLa cells and measured viability.",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ]
+    }
+   ],
+   "papers": [
+    "P1"
+   ],
+   "status": "asserted",
+   "confidence": {
+    "level": "high",
+    "basis": "direct_quote",
+    "reason": "原文直接陈述"
+   },
+   "edge_id": "E007"
+  },
+  {
+   "subject_id": "N011",
+   "predicate": "uses_material",
+   "object_id": "N009",
+   "polarity": "affirm",
+   "modality": "asserted",
+   "qualifiers": {
+    "scope": null,
+    "conditions": null,
+    "comparator": null,
+    "dataset": null,
+    "units": null,
+    "other": null
+   },
+   "evidence": [
+    {
+     "source_id": "P2",
+     "paragraph_id": "ab-p1",
+     "quote": "CRISPR/Cas9 editing of TP53 in HeLa cells",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ]
+    }
+   ],
+   "papers": [
+    "P2"
+   ],
+   "status": "asserted",
+   "confidence": {
+    "level": "high",
+    "basis": "direct_quote",
+    "reason": "原文直接陈述"
+   },
+   "edge_id": "E008"
+  },
+  {
+   "subject_id": "N014",
+   "predicate": "decreases",
+   "object_id": "N015",
+   "polarity": "affirm",
+   "modality": "asserted",
+   "qualifiers": {
+    "scope": null,
+    "conditions": null,
+    "comparator": null,
+    "dataset": null,
+    "units": null,
+    "other": null
+   },
+   "evidence": [
+    {
+     "source_id": "P1",
+     "paragraph_id": "r1-p1",
+     "quote": "TP53 knockout reduced viability by 42% compared with non-targeting controls (p < 0.01).",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ]
+    }
+   ],
+   "papers": [
+    "P1"
+   ],
+   "status": "asserted",
+   "confidence": {
+    "level": "high",
+    "basis": "direct_quote",
+    "reason": "原文直接陈述"
+   },
+   "edge_id": "E011"
+  },
+  {
+   "subject_id": "N005",
+   "predicate": "reports_value",
+   "object_id": "N015",
+   "polarity": "affirm",
+   "modality": "asserted",
+   "qualifiers": {
+    "scope": null,
+    "conditions": null,
+    "comparator": null,
+    "dataset": null,
+    "units": null,
+    "other": null
+   },
+   "evidence": [
+    {
+     "source_id": "P1",
+     "paragraph_id": "r1-p1",
+     "quote": "TP53 knockout reduced viability by 42% compared with non-targeting controls (p < 0.01).",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ]
+    }
+   ],
+   "papers": [
+    "P1"
+   ],
+   "status": "asserted",
+   "confidence": {
+    "level": "high",
+    "basis": "direct_quote",
+    "reason": "原文直接陈述"
+   },
+   "edge_id": "E004"
+  },
+  {
+   "subject_id": "N005",
+   "predicate": "supports",
+   "object_id": "N002",
+   "polarity": "affirm",
+   "modality": "hedged",
+   "qualifiers": {
+    "scope": null,
+    "conditions": null,
+    "comparator": null,
+    "dataset": null,
+    "units": null,
+    "other": null
+   },
+   "evidence": [
+    {
+     "source_id": "P1",
+     "paragraph_id": "d1-p1",
+     "quote": "These results suggest that TP53 loss impairs proliferation.",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "object"
+     ]
+    }
+   ],
+   "papers": [
+    "P1"
+   ],
+   "status": "asserted",
+   "confidence": {
+    "level": "high",
+    "basis": "direct_quote",
+    "reason": "原文直接陈述"
+   },
+   "edge_id": "E005"
+  },
+  {
+   "subject_id": "N001",
+   "predicate": "contradicts",
+   "object_id": "N002",
+   "polarity": "affirm",
+   "modality": "asserted",
+   "qualifiers": {
+    "scope": null,
+    "conditions": null,
+    "comparator": null,
+    "dataset": null,
+    "units": null,
+    "other": "原文含否定：did not impair"
+   },
+   "evidence": [
+    {
+     "source_id": "P2",
+     "paragraph_id": "s2-p3",
+     "quote": "In contrast to earlier reports, TP53 loss did not impair proliferation.",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ]
+    },
+    {
+     "source_id": "P1",
+     "paragraph_id": "d1-p1",
+     "quote": "These results suggest that TP53 loss impairs proliferation.",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ]
+    }
+   ],
+   "papers": [
+    "P1",
+    "P2"
+   ],
+   "status": "conflicted",
+   "confidence": {
+    "level": "high",
+    "basis": "direct_quote",
+    "reason": "原文直接陈述"
+   },
+   "edge_id": "E001"
+  },
+  {
+   "subject_id": "N002",
+   "predicate": "has_limitation",
+   "object_id": "N006",
+   "polarity": "affirm",
+   "modality": "asserted",
+   "qualifiers": {
+    "scope": null,
+    "conditions": null,
+    "comparator": null,
+    "dataset": null,
+    "units": null,
+    "other": null
+   },
+   "evidence": [
+    {
+     "source_id": "P1",
+     "paragraph_id": "d1-p2",
+     "quote": "A limitation of this study is that only one cell line was tested.",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ]
+    }
+   ],
+   "papers": [
+    "P1"
+   ],
+   "status": "asserted",
+   "confidence": {
+    "level": "high",
+    "basis": "direct_quote",
+    "reason": "原文直接陈述"
+   },
+   "edge_id": "E002"
+  },
+  {
+   "subject_id": "N017",
+   "predicate": "uses_method",
+   "object_id": "N014",
+   "polarity": "affirm",
+   "modality": "asserted",
+   "qualifiers": {
+    "scope": null,
+    "conditions": null,
+    "comparator": null,
+    "dataset": null,
+    "units": null,
+    "other": null
+   },
+   "evidence": [
+    {
+     "source_id": "P2",
+     "paragraph_id": "s2-p4",
+     "quote": "The goal of this task was to knock out TP53 and measure viability.",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject"
+     ]
+    }
+   ],
+   "papers": [
+    "P2"
+   ],
+   "status": "asserted",
+   "confidence": {
+    "level": "high",
+    "basis": "direct_quote",
+    "reason": "原文直接陈述"
+   },
+   "edge_id": "E013"
+  },
+  {
+   "subject_id": "N010",
+   "predicate": "measures",
+   "object_id": "N015",
+   "polarity": "affirm",
+   "modality": "asserted",
+   "qualifiers": {
+    "scope": null,
+    "conditions": null,
+    "comparator": null,
+    "dataset": null,
+    "units": null,
+    "other": null
+   },
+   "evidence": [
+    {
+     "source_id": "P1",
+     "paragraph_id": "r1-p2",
+     "quote": "Viability was measured by CellTiter-Glo assay at 72 h after transduction.",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ]
+    }
+   ],
+   "papers": [
+    "P1"
+   ],
+   "status": "asserted",
+   "confidence": {
+    "level": "high",
+    "basis": "direct_quote",
+    "reason": "原文直接陈述"
+   },
+   "edge_id": "E006"
+  },
+  {
+   "subject_id": "N012",
+   "predicate": "uses_material",
+   "object_id": "N007",
+   "polarity": "affirm",
+   "modality": "asserted",
+   "qualifiers": {
+    "scope": null,
+    "conditions": null,
+    "comparator": null,
+    "dataset": null,
+    "units": null,
+    "other": null
+   },
+   "evidence": [
+    {
+     "source_id": "P2",
+     "paragraph_id": "s2-p1",
+     "quote": "We performed electroporation of Cas9 ribonucleoproteins into HeLa cells rather than lentiviral transduction.",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ]
+    }
+   ],
+   "papers": [
+    "P2"
+   ],
+   "status": "asserted",
+   "confidence": {
+    "level": "high",
+    "basis": "direct_quote",
+    "reason": "原文直接陈述"
+   },
+   "edge_id": "E009"
+  },
+  {
+   "subject_id": "N013",
+   "predicate": "uses_material",
+   "object_id": "N007",
+   "polarity": "affirm",
+   "modality": "asserted",
+   "qualifiers": {
+    "scope": null,
+    "conditions": null,
+    "comparator": null,
+    "dataset": null,
+    "units": null,
+    "other": null
+   },
+   "evidence": [
+    {
+     "source_id": "P1",
+     "paragraph_id": "m1-p2",
+     "quote": "CRISPR-Cas9 ribonucleoproteins were delivered into HeLa cells by lentiviral transduction.",
+     "support": "direct",
+     "strength": "direct",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ]
+    }
+   ],
+   "papers": [
+    "P1"
+   ],
+   "status": "asserted",
+   "confidence": {
+    "level": "high",
+    "basis": "direct_quote",
+    "reason": "原文直接陈述"
+   },
+   "edge_id": "E010"
+  },
+  {
+   "subject_id": "N004",
+   "predicate": "supports",
+   "object_id": "N002",
+   "polarity": "affirm",
+   "modality": "asserted",
+   "qualifiers": {
+    "scope": null,
+    "conditions": null,
+    "comparator": null,
+    "dataset": null,
+    "units": null,
+    "other": null
+   },
+   "evidence": [
+    {
+     "source_id": "P1",
+     "paragraph_id": "r1-p3",
+     "quote": "This is consistent with Kim et al., who reported reduced proliferation after TP53 loss.",
+     "support": "indirect",
+     "strength": "indirect",
+     "covers": [
+      "subject"
+     ]
+    }
+   ],
+   "papers": [
+    "P1"
+   ],
+   "status": "asserted",
+   "confidence": {
+    "level": "medium",
+    "basis": "single_mention",
+    "reason": "他人转述"
+   },
+   "edge_id": "E003"
+  },
+  {
+   "subject_id": "N016",
+   "predicate": "associated_with",
+   "object_id": "N004",
+   "polarity": "affirm",
+   "modality": "asserted",
+   "qualifiers": {
+    "scope": null,
+    "conditions": null,
+    "comparator": null,
+    "dataset": null,
+    "units": null,
+    "other": null
+   },
+   "evidence": [
+    {
+     "source_id": "P1",
+     "paragraph_id": "r1-p3",
+     "quote": "This is consistent with Kim et al., who reported reduced proliferation after TP53 loss.",
+     "support": "indirect",
+     "strength": "indirect",
+     "covers": [
+      "subject",
+      "predicate",
+      "object"
+     ]
+    }
+   ],
+   "papers": [
+    "P1"
+   ],
+   "status": "asserted",
+   "confidence": {
+    "level": "high",
+    "basis": "direct_quote",
+    "reason": "原文直接陈述"
+   },
+   "edge_id": "E012"
+  }
+ ],
+ "alignment": {
+  "decisions": [
+   {
+    "action": "merge",
+    "level": "type",
+    "left": {
+     "source_id": "P1",
+     "node_id": "N011",
+     "name": "CRISPR-Cas9"
+    },
+    "right": {
+     "source_id": "P2",
+     "node_id": "N011",
+     "name": "CRISPR/Cas9"
+    },
+    "basis": [
+     "hyphenation",
+     "same_definition"
+    ],
+    "evidence": [
+     {
+      "source_id": "P1",
+      "paragraph_id": "m1-p2",
+      "quote": "CRISPR-Cas9 ribonucleoproteins were delivered into HeLa cells by lentiviral transduction.",
+      "support": "direct",
+      "strength": "direct",
+      "covers": [
+       "subject",
+       "predicate",
+       "object"
+      ]
+     },
+     {
+      "source_id": "P2",
+      "paragraph_id": "ab-p1",
+      "quote": "CRISPR/Cas9 editing of TP53 in HeLa cells",
+      "support": "direct",
+      "strength": "direct",
+      "covers": [
+       "subject",
+       "predicate",
+       "object"
+      ]
+     }
+    ],
+    "reason": "两篇都指 Cas9 核酸酶；差异仅在分隔符写法",
+    "risk": "若 P2 实际使用 SaCas9 则误合",
+    "merged_into": "N011",
+    "status": "asserted",
+    "decision_id": "A002"
+   },
+   {
+    "action": "keep_separate",
+    "level": "instance",
+    "left": {
+     "source_id": "P1",
+     "node_id": "N008",
+     "name": "HeLa cells (ATCC CCL-2, passage 12)"
+    },
+    "right": {
+     "source_id": "P2",
+     "node_id": "N007",
+     "name": "HeLa cells"
+    },
+    "basis": [
+     "different_level",
+     "different_strain"
+    ],
+    "evidence": [
+     {
+      "source_id": "P1",
+      "paragraph_id": "m1-p1",
+      "quote": "HeLa cells (ATCC CCL-2, passage 12) were cultured in DMEM with 10% FBS at 37 °C.",
+      "support": "direct",
+      "strength": "direct",
+      "covers": [
+       "subject",
+       "predicate",
+       "object"
+      ]
+     },
+     {
+      "source_id": "P2",
+      "paragraph_id": "ab-p1",
+      "quote": "CRISPR/Cas9 editing of TP53 in HeLa cells",
+      "support": "direct",
+      "strength": "direct",
+      "covers": [
+       "subject",
+       "predicate",
+       "object"
+      ]
+     }
+    ],
+    "reason": "P1 给的是带目录号与传代数的具体批次，P2 只说 HeLa 细胞系；不是同一物理样品",
+    "risk": "若合并会把两篇的实验条件当成同一体系",
+    "merged_into": null,
+    "status": "asserted",
+    "decision_id": "A001"
+   }
+  ]
+ },
+ "conflicts": [
+  {
+   "conflict_group": "C1",
+   "description": "P1 报告 TP53 敲低降低活力/损害增殖，P2 报告无显著变化——方向相反。两条结论与它们之间的 contradicts 边均标 conflicted，不替作者裁决。",
+   "refs": [
+    "E001",
+    "N002",
+    "N001"
+   ],
+   "resolution": null
+  }
+ ],
+ "status": "success",
+ "status_reason": "合成自测语料上的金标准图：覆盖 6 类必抽实体、9 种关系、2 条对齐决策、1 组冲突",
+ "stats": {
+  "nodes": 17,
+  "edges": 13
+ }
+}

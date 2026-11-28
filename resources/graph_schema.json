@@ -1,0 +1,182 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.local/litkg/graph/v1",
+  "title": "litkg/graph/v1 — 文献知识图谱",
+  "type": "object",
+  "required": ["schema", "case_id", "nodes", "edges"],
+  "additionalProperties": true,
+  "properties": {
+    "schema": {"const": "litkg/graph/v1"},
+    "case_id": {"type": "string", "minLength": 1},
+    "corpus": {
+      "type": "object",
+      "properties": {
+        "papers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["source_id"],
+            "properties": {
+              "source_id": {"type": "string"},
+              "role": {"type": ["string", "null"]},
+              "doi": {"type": ["string", "null"]},
+              "title": {"type": ["string", "null"]},
+              "authors": {"type": "array", "items": {"type": "string"}},
+              "year": {"type": ["integer", "string", "null"]},
+              "venue": {"type": ["string", "null"]},
+              "license": {"type": ["string", "null"]},
+              "license_url": {"type": ["string", "null"]},
+              "material_file": {"type": ["string", "null"]},
+              "sha256": {"type": ["string", "null"]},
+              "paragraph_count": {"type": ["integer", "null"]}
+            }
+          }
+        }
+      }
+    },
+    "nodes": {"type": "array", "items": {"$ref": "#/definitions/node"}},
+    "edges": {"type": "array", "items": {"$ref": "#/definitions/edge"}},
+    "alignment": {
+      "type": "object",
+      "properties": {
+        "decisions": {"type": "array", "items": {"$ref": "#/definitions/decision"}}
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["refs"],
+        "properties": {
+          "conflict_group": {"type": "string"},
+          "description": {"type": "string"},
+          "refs": {"type": "array", "items": {"type": "string"}},
+          "resolution": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "status": {"enum": ["success", "partial", "failed"]},
+    "status_reason": {"type": "string"}
+  },
+  "definitions": {
+    "mention": {
+      "type": "object",
+      "required": ["source_id", "paragraph_id", "quote"],
+      "properties": {
+        "source_id": {"type": "string"},
+        "paragraph_id": {"type": "string"},
+        "quote": {"type": "string", "minLength": 20},
+        "surface": {"type": ["string", "null"]},
+        "support": {"enum": ["direct", "indirect", "contextual"]},
+        "strength": {"enum": ["direct", "indirect"]},
+        "covers": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "node": {
+      "type": "object",
+      "required": ["node_id", "type", "name", "mentions", "papers"],
+      "properties": {
+        "node_id": {"type": "string", "pattern": "^N\\d{3,6}$"},
+        "type": {
+          "enum": ["researcher", "material", "method", "task", "metric", "conclusion",
+                   "dataset", "finding", "limitation", "model", "organism", "condition"]
+        },
+        "name": {"type": "string", "minLength": 1},
+        "norm_key": {"type": "string"},
+        "level": {"enum": ["type", "instance"]},
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "surface": {"type": "string"},
+              "source_id": {"type": ["string", "null"]},
+              "paragraph_id": {"type": ["string", "null"]}
+            }
+          }
+        },
+        "mentions": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/mention"}},
+        "papers": {"type": "array", "items": {"type": "string"}},
+        "attrs": {"type": "object"},
+        "status": {"enum": ["asserted", "uncertain", "conflicted"]}
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": ["edge_id", "subject_id", "predicate", "object_id", "evidence"],
+      "properties": {
+        "edge_id": {"type": "string", "pattern": "^E\\d{3,6}$"},
+        "subject_id": {"type": "string"},
+        "predicate": {
+          "enum": ["uses_method", "uses_material", "evaluated_on", "measures", "reports_value",
+                   "outperforms", "underperforms", "supports", "contradicts", "has_limitation",
+                   "causes", "correlates_with", "associated_with", "increases", "decreases",
+                   "part_of", "instance_of", "same_as"]
+        },
+        "object_id": {"type": "string"},
+        "polarity": {"enum": ["affirm", "negate", "unknown"]},
+        "modality": {"enum": ["asserted", "hedged", "hypothesis"]},
+        "qualifiers": {
+          "type": "object",
+          "properties": {
+            "scope": {"type": ["string", "null"]},
+            "conditions": {"type": ["string", "null"]},
+            "comparator": {"type": ["string", "null"]},
+            "dataset": {"type": ["string", "null"]},
+            "units": {"type": ["string", "null"]},
+            "other": {"type": ["string", "null"]}
+          }
+        },
+        "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/mention"}},
+        "papers": {"type": "array", "items": {"type": "string"}},
+        "status": {"enum": ["asserted", "uncertain", "conflicted"]},
+        "confidence": {
+          "type": "object",
+          "properties": {
+            "level": {"enum": ["high", "medium", "low"]},
+            "basis": {"enum": ["direct_quote", "multi_mention", "single_mention",
+                                "inference", "cross_paper_alignment"]},
+            "reason": {"type": "string"}
+          }
+        },
+        "dup_of": {"type": ["string", "null"]}
+      }
+    },
+    "decision": {
+      "type": "object",
+      "required": ["decision_id", "action", "left", "right", "basis", "evidence", "reason"],
+      "properties": {
+        "decision_id": {"type": "string", "pattern": "^A\\d{3,6}$"},
+        "action": {"enum": ["merge", "keep_separate"]},
+        "level": {"enum": ["type", "instance"]},
+        "left": {
+          "type": "object",
+          "required": ["source_id", "name"],
+          "properties": {
+            "source_id": {"type": "string"},
+            "node_id": {"type": ["string", "null"]},
+            "name": {"type": "string"},
+            "surface": {"type": ["string", "null"]}
+          }
+        },
+        "right": {"type": "object"},
+        "basis": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": ["exact_string", "case_only", "abbreviation", "hyphenation", "plural",
+                     "synonym", "same_definition", "same_identifier", "greek_variant",
+                     "different_referent", "different_level", "different_condition",
+                     "different_dataset", "different_organism", "different_strain",
+                     "ambiguous_surface", "insufficient_evidence"]
+          }
+        },
+        "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/mention"}},
+        "reason": {"type": "string"},
+        "risk": {"type": ["string", "null"]},
+        "merged_into": {"type": ["string", "null"]},
+        "status": {"enum": ["asserted", "uncertain", "conflicted"]}
+      }
+    }
+  }
+}

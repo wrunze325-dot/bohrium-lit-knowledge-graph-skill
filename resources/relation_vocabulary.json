@@ -1,0 +1,197 @@
+{
+  "schema": "litkg/relation_vocabulary/v1",
+  "skill": "lit-knowledge-graph",
+  "version": "1.0.0",
+  "note": "受控关系表。唯一真源是 scripts/kg_lib.py::RELATIONS（含允许的主客体类型）；本文件是文档镜像，两处必须一致，否则 K10/K12 会判失败。",
+  "direction": "方向恒为 subject → object。要表达反向叙述，交换主客体或换谓词，**不许**用同一个谓词反向表达。",
+  "polarity": {
+    "values": ["affirm", "negate", "unknown"],
+    "rule": "证据含 not/never/did not/failed to/without 时：若否定就是断言内容 → polarity=negate；若主关系肯定、只是附带否定 → quote 只取肯定半句，否定写进 qualifiers.other。原文『没提』是 unknown，不是 negate。"
+  },
+  "modality": {
+    "values": ["asserted", "hedged", "hypothesis"],
+    "rule": "may/might/could/suggest/appear/likely → hedged；we hypothesize/we speculate → hypothesis；直接陈述才 asserted。**不得升级**。"
+  },
+  "relations": [
+    {
+      "id": "uses_method",
+      "zh": "使用",
+      "definition": "主体在研究中使用了客体方法。",
+      "subject_types": null,
+      "object_types": ["method"],
+      "surface_cues": ["we used", "using", "by means of", "performed", "applied", "assessed by"],
+      "anti_patterns": ["把『该方法被引文提到』写成『本文使用』", "把方法评测结果写成 uses_method"],
+      "example_edge": "TP53 knockout study —[uses_method]→ CRISPR-Cas9"
+    },
+    {
+      "id": "uses_material",
+      "zh": "使用材料",
+      "definition": "主体使用了客体材料/物种。",
+      "subject_types": null,
+      "object_types": ["material", "organism"],
+      "surface_cues": ["cultured in", "treated with", "transfected with", "antibody against", "mice were"],
+      "anti_patterns": ["把『讨论中提到某细胞系』写成『使用』"],
+      "example_edge": "CRISPR-Cas9 —[uses_material]→ HeLa"
+    },
+    {
+      "id": "evaluated_on",
+      "zh": "在…上评测",
+      "definition": "方法/模型在客体数据集或任务上被评测。",
+      "subject_types": ["method", "model"],
+      "object_types": ["dataset", "task"],
+      "surface_cues": ["evaluated on", "tested on", "on the X dataset", "benchmark"],
+      "anti_patterns": ["把『训练于』当『评测于』（训练集与测试集必须分开写）"],
+      "example_edge": "ResNet —[evaluated_on]→ ImageNet"
+    },
+    {
+      "id": "measures",
+      "zh": "测量",
+      "definition": "主体测量了客体指标。",
+      "subject_types": null,
+      "object_types": ["metric"],
+      "surface_cues": ["measured by", "quantified using", "assessed", "scored", "levels of"],
+      "anti_patterns": ["把『报告了指标』写成『测量了指标』（报告 vs 测量不同）"],
+      "example_edge": "viability assay —[measures]→ viability"
+    },
+    {
+      "id": "reports_value",
+      "zh": "报告数值",
+      "definition": "某结果报告了某指标的数值（数值写进 object.attrs 或 qualifiers）。",
+      "subject_types": ["finding", "conclusion"],
+      "object_types": ["metric"],
+      "surface_cues": ["was", "reached", "reported", "%", "p ="],
+      "anti_patterns": ["把不同论文、不同条件的数值合成一个 reports_value"],
+      "example_edge": "knockout reduces viability —[reports_value]→ viability"
+    },
+    {
+      "id": "outperforms",
+      "zh": "优于",
+      "definition": "主体在客体所述条件下表现优于客体。比较方向必须是**主体更好**。",
+      "subject_types": ["method", "model"],
+      "object_types": ["method", "model"],
+      "surface_cues": ["outperforms", "superior to", "better than", "improved over", "higher than"],
+      "anti_patterns": ["把『基线不如本方法』写成 subject=基线（应交换或用 underperforms）", "把相关/共现写成比较"],
+      "example_edge": "methodA —[outperforms]→ baselineB"
+    },
+    {
+      "id": "underperforms",
+      "zh": "劣于",
+      "definition": "主体表现劣于客体。",
+      "subject_types": ["method", "model"],
+      "object_types": ["method", "model"],
+      "surface_cues": ["underperforms", "inferior to", "worse than", "lower than", "failed to match"],
+      "anti_patterns": ["与 outperforms 混用导致方向错"],
+      "example_edge": "baselineB —[underperforms]→ methodA"
+    },
+    {
+      "id": "supports",
+      "zh": "支持",
+      "definition": "主体（结果）支持客体（结论）。",
+      "subject_types": ["finding", "conclusion"],
+      "object_types": ["conclusion"],
+      "surface_cues": ["supports", "consistent with", "in line with", "confirms", "indicates"],
+      "anti_patterns": ["把『结果与结论同时出现』当成 supports", "把推测当支持"],
+      "example_edge": "viability drop —[supports]→ TP53 loss impairs growth"
+    },
+    {
+      "id": "contradicts",
+      "zh": "矛盾",
+      "definition": "主体与客体在结论层面矛盾。**这是唯一允许跨篇的普通谓词之一**。",
+      "subject_types": ["finding", "conclusion"],
+      "object_types": ["finding", "conclusion"],
+      "surface_cues": ["in contrast", "contradicts", "unlike", "whereas", "conflicting", "discrepant"],
+      "anti_patterns": ["把『不同条件得到不同结果』写成 contradicts（那是条件差异，不是矛盾）"],
+      "example_edge": "P2 finding —[contradicts]→ P1 conclusion"
+    },
+    {
+      "id": "has_limitation",
+      "zh": "有局限",
+      "definition": "主体存在客体所述局限。",
+      "subject_types": ["method", "conclusion", "task"],
+      "object_types": ["limitation"],
+      "surface_cues": ["limitation", "remains unclear", "cannot exclude", "did not", "further studies needed"],
+      "anti_patterns": ["替作者编局限"],
+      "example_edge": "study —[has_limitation]→ single cell line"
+    },
+    {
+      "id": "causes",
+      "zh": "导致",
+      "definition": "主体导致客体。**只有原文明确因果主张时才能用**。",
+      "subject_types": ["condition", "material", "method"],
+      "object_types": ["finding", "conclusion"],
+      "surface_cues": ["caused", "led to", "resulted in", "induced", "driven by", "mediated by"],
+      "anti_patterns": ["把 correlated/associated 写成 causes", "把时间先后当因果"],
+      "example_edge": "TP53 knockout —[causes]→ reduced viability"
+    },
+    {
+      "id": "correlates_with",
+      "zh": "相关",
+      "definition": "主体与客体统计相关（不含因果）。",
+      "subject_types": null,
+      "object_types": null,
+      "surface_cues": ["correlates with", "correlation", "Spearman", "Pearson"],
+      "anti_patterns": ["升级成 causes"],
+      "example_edge": "expression —[correlates_with]→ survival"
+    },
+    {
+      "id": "associated_with",
+      "zh": "关联",
+      "definition": "主体与客体存在关联（弱于相关，不含方向）。",
+      "subject_types": null,
+      "object_types": null,
+      "surface_cues": ["associated with", "related to", "co-occur"],
+      "anti_patterns": ["升级成 causes"],
+      "example_edge": "variant —[associated_with]→ phenotype"
+    },
+    {
+      "id": "increases",
+      "zh": "提高",
+      "definition": "主体提高客体的水平/数值。",
+      "subject_types": ["condition", "method"],
+      "object_types": ["metric", "finding"],
+      "surface_cues": ["increases", "enhances", "upregulates", "promotes", "boosts"],
+      "anti_patterns": ["方向写反", "把『显著』当『提高』"],
+      "example_edge": "drug treatment —[increases]→ apoptosis rate"
+    },
+    {
+      "id": "decreases",
+      "zh": "降低",
+      "definition": "主体降低客体的水平/数值。",
+      "subject_types": ["condition", "method"],
+      "object_types": ["metric", "finding"],
+      "surface_cues": ["decreases", "reduces", "downregulates", "attenuates", "inhibits"],
+      "anti_patterns": ["与 increases 混用", "把无显著变化写成降低"],
+      "example_edge": "TP53 knockout —[decreases]→ viability"
+    },
+    {
+      "id": "part_of",
+      "zh": "属于",
+      "definition": "主体是客体的一部分（任务/方法的层级）。",
+      "subject_types": ["task", "method"],
+      "object_types": ["task", "method"],
+      "surface_cues": ["part of", "consists of", "composed of", "subset of"],
+      "anti_patterns": ["把『使用了』写成『属于』"],
+      "example_edge": "exon 4 knockout —[part_of]→ TP53 knockout"
+    },
+    {
+      "id": "instance_of",
+      "zh": "实例",
+      "definition": "主体是客体的一个具体实例（instance → type）。",
+      "subject_types": null,
+      "object_types": null,
+      "surface_cues": ["is a type of", "belongs to", "classified as"],
+      "anti_patterns": ["用它代替跨篇合并（合并要用对齐决策，不是 instance_of）"],
+      "example_edge": "HeLa (ATCC CCL-2, P12) —[instance_of]→ HeLa"
+    },
+    {
+      "id": "same_as",
+      "zh": "同一",
+      "definition": "跨篇对齐**已判定为同一实体**后才使用的显式等同边。**只有它和 contradicts 允许跨篇证据**。",
+      "subject_types": null,
+      "object_types": null,
+      "surface_cues": ["（无原文措辞：这是对齐结论，不是原文关系）"],
+      "anti_patterns": ["未经对齐决策直接写 same_as", "用 same_as 表示『相似』"],
+      "example_edge": "CRISPR-Cas9(P1) —[same_as]→ CRISPR/Cas9(P2)"
+    }
+  ]
+}

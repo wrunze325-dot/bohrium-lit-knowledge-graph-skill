@@ -1,0 +1,140 @@
+{
+ "schema": "material/v1",
+ "corpus_id": "kg-selftest-001",
+ "papers": [
+  {
+   "source_id": "P1",
+   "role": "primary",
+   "doi": "10.0000/selftest.a",
+   "title": "Synthetic Study A (虚构)",
+   "authors": [
+    "Ann Synthetic"
+   ],
+   "year": 2020,
+   "venue": "Journal of Self Tests",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "paragraphs": [
+    {
+     "paragraph_id": "abs-p1",
+     "section": "Abstract",
+     "section_id": "abstract",
+     "type": "abstract",
+     "order": 1,
+     "text": "We used CRISPR-Cas9 to knock out TP53 in HeLa cells and measured viability."
+    },
+    {
+     "paragraph_id": "m1-p1",
+     "section": "Methods",
+     "section_id": "methods",
+     "type": "body",
+     "order": 2,
+     "text": "HeLa cells (ATCC CCL-2, passage 12) were cultured in DMEM with 10% FBS at 37 °C."
+    },
+    {
+     "paragraph_id": "m1-p2",
+     "section": "Methods",
+     "section_id": "methods",
+     "type": "body",
+     "order": 3,
+     "text": "CRISPR-Cas9 ribonucleoproteins were delivered into HeLa cells by lentiviral transduction."
+    },
+    {
+     "paragraph_id": "r1-p1",
+     "section": "Results",
+     "section_id": "results",
+     "type": "body",
+     "order": 4,
+     "text": "TP53 knockout reduced viability by 42% compared with non-targeting controls (p < 0.01)."
+    },
+    {
+     "paragraph_id": "r1-p2",
+     "section": "Results",
+     "section_id": "results",
+     "type": "body",
+     "order": 5,
+     "text": "Viability was measured by CellTiter-Glo assay at 72 h after transduction."
+    },
+    {
+     "paragraph_id": "r1-p3",
+     "section": "Results",
+     "section_id": "results",
+     "type": "body",
+     "order": 6,
+     "text": "This is consistent with Kim et al., who reported reduced proliferation after TP53 loss."
+    },
+    {
+     "paragraph_id": "d1-p1",
+     "section": "Discussion",
+     "section_id": "discussion",
+     "type": "body",
+     "order": 7,
+     "text": "These results suggest that TP53 loss impairs proliferation."
+    },
+    {
+     "paragraph_id": "d1-p2",
+     "section": "Discussion",
+     "section_id": "discussion",
+     "type": "body",
+     "order": 8,
+     "text": "A limitation of this study is that only one cell line was tested."
+    }
+   ]
+  },
+  {
+   "source_id": "P2",
+   "role": "secondary",
+   "doi": "10.0000/selftest.b",
+   "title": "Synthetic Study B (虚构)",
+   "authors": [
+    "Bob Synthetic"
+   ],
+   "year": 2021,
+   "venue": "Journal of Self Tests",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "paragraphs": [
+    {
+     "paragraph_id": "ab-p1",
+     "section": "Abstract",
+     "section_id": "abstract",
+     "type": "abstract",
+     "order": 1,
+     "text": "CRISPR/Cas9 editing of TP53 in HeLa cells did not reduce viability (p = 0.62)."
+    },
+    {
+     "paragraph_id": "s2-p1",
+     "section": "Results",
+     "section_id": "results",
+     "type": "body",
+     "order": 2,
+     "text": "We performed electroporation of Cas9 ribonucleoproteins into HeLa cells rather than lentiviral transduction."
+    },
+    {
+     "paragraph_id": "s2-p2",
+     "section": "Results",
+     "section_id": "results",
+     "type": "body",
+     "order": 3,
+     "text": "Cas9 complexes were used at 20 µM for 24 h."
+    },
+    {
+     "paragraph_id": "s2-p3",
+     "section": "Discussion",
+     "section_id": "discussion",
+     "type": "body",
+     "order": 4,
+     "text": "In contrast to earlier reports, TP53 loss did not impair proliferation."
+    },
+    {
+     "paragraph_id": "s2-p4",
+     "section": "Discussion",
+     "section_id": "discussion",
+     "type": "body",
+     "order": 5,
+     "text": "The goal of this task was to knock out TP53 and measure viability."
+    }
+   ]
+  }
+ ]
+}

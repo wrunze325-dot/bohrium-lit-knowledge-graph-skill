@@ -1,0 +1,146 @@
+{
+  "schema": "litkg/entity_types/v1",
+  "skill": "lit-knowledge-graph",
+  "version": "1.0.0",
+  "note": "受控实体类型表。脚本里的唯一真源是 scripts/kg_lib.py::ENTITY_TYPES；本文件是它的文档镜像，两处必须一致。任务书（task.md / case.json）指定的类型优先于这里的 required_default。",
+  "level_rule": {
+    "type": "类型级概念：同一类对象。可跨篇共享同一节点（例如两篇都用了 'CRISPR-Cas9' 这个方法家族）。",
+    "instance": "具体实例：特定样品/细胞批次/菌株/传代/模型实例/数据切片。**默认不跨篇合并**——两篇各自的 HeLa 培养物不是同一个物理样品；各自的模型检查点不是同一个模型实例。",
+    "detect": "名字里含 ATCC / RRID / CVCL / DSMZ / lot / batch / passage / P# 等目录号或批次标记时，脚本会自动升为 instance。"
+  },
+  "types": [
+    {
+      "id": "researcher",
+      "zh": "研究者",
+      "en": "researcher",
+      "required_default": true,
+      "definition": "论文作者、通讯作者，或被正文讨论的具体研究者。用于区分『作者自述』与『他人转述』。",
+      "examples": ["作者列表中的 'K. Zhang'", "'Kim et al. reported …' 中的 Kim"],
+      "cues": ["by X et al", "X and Y reported", "通讯作者", "author list", "corresponding author"],
+      "not_this": ["机构名", "基金号", "期刊名"],
+      "attrs_suggest": {"role": "first_author | corresponding | cited"},
+      "caution": "作者自述（we/I/our）与被引研究者的主张证据强度不同：前者算 direct，后者算 indirect。"
+    },
+    {
+      "id": "material",
+      "zh": "材料",
+      "en": "material",
+      "required_default": true,
+      "definition": "试剂、细胞系、菌株、物理样品、抗体、质粒、培养基等被操作的对象。",
+      "examples": ["HeLa", "TP53", "anti-GAPDH antibody", "pcDNA3.1 vector", "DMEM"],
+      "cues": ["cells", "antibody", "plasmid", "vector", "serum", "medium", "lysate", "protein", "reagent"],
+      "not_this": ["泛指 'cells'/'protein' 不加限定时不要单独成节点（无区分度）"],
+      "caution": "细胞系/物种既可作 type（生物学参照）也可作 instance（本实验室的具体批次）。没有目录号时按 type 处理，但**不得**据此把两篇的实验结论合并。"
+    },
+    {
+      "id": "method",
+      "zh": "方法",
+      "en": "method",
+      "required_default": true,
+      "definition": "实验或计算的方法、算法、流程、分析手段。",
+      "examples": ["CRISPR-Cas9", "RNA-seq", "Western blot", "Cox regression", "transformer"],
+      "cues": ["we used", "performed", "assessed by", "-seq", "PCR", "blot", "assay"],
+      "not_this": ["结果数值", "指标名", "仪器型号（除非是方法的关键限定）"],
+      "caution": "同名方法在两篇里可能是**不同实现/不同版本**（例如各自的 'in-house pipeline'）。合并前先看实现细节是否一致。"
+    },
+    {
+      "id": "task",
+      "zh": "任务",
+      "en": "task",
+      "required_default": true,
+      "definition": "研究问题、要完成的任务、评测目标。",
+      "examples": ["knock out TP53", "predict survival", "classify images", "quantify expression"],
+      "cues": ["aimed to", "we sought to", "the goal of", "task", "predict", "classify", "estimate"],
+      "not_this": ["方法的步骤（那是 method）"],
+      "caution": "任务层级要一致：『诊断』与『预测 5 年生存率』不是同一个任务，不能因为都在做预测就合并。"
+    },
+    {
+      "id": "metric",
+      "zh": "指标",
+      "en": "metric",
+      "required_default": true,
+      "definition": "被测量或报告的量化指标（含方向与单位）。",
+      "examples": ["accuracy", "IC50 (µM)", "p-value", "fold change", "AUC", "viability (%)"],
+      "cues": ["accuracy", "IC50", "p < ", "fold change", "AUC", "viability", "%"],
+      "not_this": ["具体数值本身（那是 finding 的 attrs.value）"],
+      "caution": "指标名相同但**口径不同**（例如不同定义的 'accuracy'、不同细胞活力测定法）不能直接比较，要在 qualifiers 里写明口径。"
+    },
+    {
+      "id": "conclusion",
+      "zh": "结论",
+      "en": "conclusion",
+      "required_default": true,
+      "definition": "作者的主张、机制解释、推断。它是被 supports/contradicts 指向的对象。",
+      "examples": ["TP53 loss increases proliferation", "the small stem is sufficient"],
+      "cues": ["we conclude", "these results indicate", "suggesting that", "taken together"],
+      "not_this": ["纯方法描述", "别人的结论（除非有转述标记）"],
+      "caution": "结论必须带 modality：原文 used 'may/suggest' → hedged，不得升级成 asserted。"
+    },
+    {
+      "id": "dataset",
+      "zh": "数据集",
+      "en": "dataset",
+      "required_default": false,
+      "definition": "具名的数据集、队列、语料库、公开库。",
+      "examples": ["TCGA", "ImageNet", "UK Biobank", "GEO GSE12345"],
+      "cues": ["dataset", "cohort", "corpus", "benchmark", "GSE", "held-out"],
+      "not_this": ["自采样本（那是 material/instance）"],
+      "caution": "两篇都写 'public dataset' 不等于用了同一份数据；必须看到同一具名数据集才能合并。"
+    },
+    {
+      "id": "finding",
+      "zh": "结果",
+      "en": "finding",
+      "required_default": false,
+      "definition": "带方向或数值的具体发现，是 conclusion 的证据。",
+      "examples": ["viability reduced by 42%", "AUC 0.87"],
+      "cues": ["increased by", "reduced", "p =", "%", "fold"],
+      "not_this": ["没有数值也没有方向的泛泛陈述"],
+      "caution": "finding 的数值必须原样保留；**不得**把两篇的数值做加权/平均/合并。"
+    },
+    {
+      "id": "limitation",
+      "zh": "局限",
+      "en": "limitation",
+      "required_default": false,
+      "definition": "作者承认的局限，或证据明确支持的边界。",
+      "examples": ["single cell line only", "no in vivo validation"],
+      "cues": ["limitation", "remains unclear", "cannot exclude", "further studies"],
+      "not_this": ["审稿人意见（材料里通常没有）"],
+      "caution": "作者没报告的局限不要替作者写；只能写『原文未报告 X』。"
+    },
+    {
+      "id": "model",
+      "zh": "模型",
+      "en": "model",
+      "required_default": false,
+      "definition": "计算模型、统计模型、动物模型（与 method 区分：model 是被评测的对象）。",
+      "examples": ["ResNet-50", "Cox proportional hazards model", "mouse xenograft model"],
+      "cues": ["model", "network", "regression", "classifier"],
+      "not_this": ["训练方法本身（那是 method）"],
+      "caution": "同名模型不同权重/不同训练集 = 不同模型实例，不得合并。"
+    },
+    {
+      "id": "organism",
+      "zh": "物种",
+      "en": "organism",
+      "required_default": false,
+      "definition": "物种或品系（拉丁名或通用名）。",
+      "examples": ["Homo sapiens", "Mus musculus", "C57BL/6J"],
+      "cues": ["Homo sapiens", "Mus musculus", "mice", "rats", "zebrafish"],
+      "not_this": ["细胞系（那是 material）"],
+      "caution": "同属不同种（Mus musculus vs Rattus norvegicus）、同种不同品系（C57BL/6J vs C57BL/6N）都不是同一对象。"
+    },
+    {
+      "id": "condition",
+      "zh": "条件",
+      "en": "condition",
+      "required_default": false,
+      "definition": "剂量、时长、温度、培养基、处理方式等实验条件。可作节点，也可作边的 qualifiers；两者择一，别重复。",
+      "examples": ["10 mg/kg", "24 h", "37 °C", "5% CO2", "serum-free"],
+      "cues": ["mg/kg", "µM", "h", "°C", "% CO2"],
+      "not_this": ["结果数值"],
+      "caution": "条件不同则两篇的数值不可比；把条件升成节点有助于查询『同条件对照』，但会增加图规模。"
+    }
+  ]
+}
