@@ -181,7 +181,7 @@
 - `kg_align.py` 的 R2：两边只要有 `instance` 且 `norm_key` 相同，直接给 `keep_separate` + `different_level` + `risk`（`kg_align.py:186-190`）。
 - `kg_verify.py` 的 K20：`level=instance` 且 `papers` 跨篇的节点，必须能在某条 `merge`（`level=instance`）决策的左右名称里找到 `norm_key`，否则失败（`kg_verify.py:312-331`）。
 
-fixture 里的真实例子：A002 `C57BL/6J mice`(P1) vs `BALB/c mice`(P2) 判 `keep_separate`，`basis=["different_strain","different_organism"]`，`risk` 写“若合并，会把两种遗传背景的小鼠实验当同一体系”（`../fixture/output/graph.json` 的 `alignment.decisions`）。这条 `keep_separate` 不在 `alignment.json` 的自动决策里——自动决策只给了 7 条 `merge`。这是“机器给候选、人给结论”的最小实例。
+fixture 里的真实例子：A002 `C57BL/6J mice`(P1) vs `BALB/c mice`(P2) 判 `keep_separate`，`basis=["different_strain","different_organism"]`，`risk` 写“若合并，会把两种遗传背景的小鼠实验当同一体系”（`../../fixture/output/graph.json` 的 `alignment.decisions`）。这条 `keep_separate` 不在 `alignment.json` 的自动决策里——自动决策只给了 7 条 `merge`。这是“机器给候选、人给结论”的最小实例。
 
 ### 3.3 缩写展开冲突怎么检
 
@@ -287,4 +287,4 @@ fixture 里的真实例子：A002 `C57BL/6J mice`(P1) vs `BALB/c mice`(P2) 判 `
 - 6 条查询全部 `executed=true`，其中 3 条带 `undetermined`；Q5（`metric_split`）`fused=false`。
 - `alignment.json` 只有 7 条自动 `merge`，最终图里有 10 条决策——自动决策不是结论，这个差值就是人工判断的落点。
 
-这些差异都能在 `../fixture/output/` 的同一批文件里复核，不依赖“读起来更专业”。
+这些差异都能在 `../../fixture/output/` 的同一批文件里复核，不依赖“读起来更专业”。

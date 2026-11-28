@@ -19,7 +19,7 @@ OUT=/app/output                     # 最终交付件
 CASE=/input/case.json               # 可缺省，见 1.2
 ```
 
-- 每个脚本的 stdout 是一行 JSON 摘要（`kg_selftest.py` 例外，打印 PASS/FAIL 行）。
+- 多数脚本的 stdout 是一行 JSON 摘要；`kg_query.py --propose` 与 `kg_jats.py` 打多行 JSON，`kg_selftest.py` 打 PASS/FAIL 行。
   判断成败看**退出码**与 `$WORK/verification.json` 的 `status`，不要只看 stdout 里的 `ok`。
 - `kg_verify.py` 的 K31/K32 默认检查 `<WORK 的父目录>/output`；输出目录不叫 `output` 时，用环境变量 `KG_OUT` 指定（见 §6.1）。
 
@@ -30,7 +30,6 @@ CASE=/input/case.json               # 可缺省，见 1.2
 ### 1.1 (a) 有 `case.json` 的标准评测流程
 
 ```bash
-set -e
 mkdir -p "$WORK" "$OUT"
 
 python3 "$SKILL_DIR/scripts/kg_parse.py"      --input /input --out "$WORK"
@@ -270,7 +269,7 @@ python3 "$SKILL_DIR/scripts/kg_assemble.py"   --work "$WORK" --out "$OUT" --case
 
 ## 3. 常见操作
 
-以下示例数据取自 `../fixture/output/graph.json`（两篇真实 OA 论文上的本地运行产物，case_id `kg-fixture-2026-nlrp3`），字段结构可直接照抄，**换掉段落 id 与原文**。
+以下示例数据取自 `../../fixture/output/graph.json`（两篇真实 OA 论文上的本地运行产物，case_id `kg-fixture-2026-nlrp3`），字段结构可直接照抄，**换掉段落 id 与原文**。
 
 ### 3.1 补一个节点
 
@@ -305,7 +304,7 @@ python3 "$SKILL_DIR/scripts/kg_assemble.py"   --work "$WORK" --out "$OUT" --case
 }
 ```
 
-- 这是**摘自 `../fixture/output/graph.json` 的真实节点 N012**（此处为演示追加，`node_id` 改成 N026）。它会经过 K04（段落存在）、K05（连续子串）、K07（有 mention）、K09（类型合法）、K27（名字在证据里）检查。
+- 这是**摘自 `../../fixture/output/graph.json` 的真实节点 N012**（此处为演示追加，`node_id` 改成 N026）。它会经过 K04（段落存在）、K05（连续子串）、K07（有 mention）、K09（类型合法）、K27（名字在证据里）检查。
 - **不要重排 `node_id`**：`queries.json` 的 `nodes`/`edges` 引用的是 id，重排后 K21 会失败。新增就追加；真需要重排，就重跑 `kg_query.py`。
 - 若名字带 `ATCC`/`RRID`/`CVCL`/`DSMZ`/`lot`/`batch`/`passage`/`P12` 这类标记，`kg_align.py` 会把它视为 `instance`（`kg_align.py:40-47`）；`instance` 跨篇出现时 K20 要求有 merge 决策，否则应拆成两个节点。
 
@@ -343,7 +342,7 @@ python3 "$SKILL_DIR/scripts/kg_assemble.py"   --work "$WORK" --out "$OUT" --case
 }
 ```
 
-- 这是**摘自 `../fixture/output/graph.json` 的真实边 E013**（改为演示追加）。
+- 这是**摘自 `../../fixture/output/graph.json` 的真实边 E013**（改为演示追加）。
 - 两篇都写了同一件事 → **两条边 + 一个对齐决策**，不是一条边引用两篇证据（K18）。
 - `qualifiers.scope`/`conditions`（长度 ≥8）必须能在证据 quote 里找到（K16）；`comparator`/`dataset`（长度 >3）必须在证据里找到（K17）。
 - quote 含 `not/never/failed to` 时：否定是断言内容 → `polarity="negate"`；只是附带否定 → quote 只取肯定半句，否定写进 `qualifiers.other`（K15 只检查 `evidence[0]`）。
@@ -377,7 +376,7 @@ python3 "$SKILL_DIR/scripts/kg_assemble.py"   --work "$WORK" --out "$OUT" --case
 }
 ```
 
-- 这是**摘自 `../fixture/output/graph.json` 的真实决策 A002**。
+- 这是**摘自 `../../fixture/output/graph.json` 的真实决策 A002**。
 - 写成 `merge` 时 `merged_into` 填目标 `node_id`，且两侧来源必须不同（K19）。
 - 注意 **K08**：同 `type` 同 `norm_key` 的两个节点不能共存。若你判两条同名记录“不该合并”，节点层要么仍合并成一个节点（决策记录“不该合并”无意义），要么给实例名加上批次/目录号后缀让 `norm_key` 不同。这个张力见 `LIMITS.md` §4。
 - 改完决策后按 `verify → query → export → verify → assemble` 重跑（决策会影响查询答案与 `alignment_report`）。
@@ -439,7 +438,7 @@ python3 "$SKILL_DIR/scripts/kg_assemble.py"   --work "$WORK" --out "$OUT" --case
 | `$OUT` | `result.json` `report.md` `result.md` `artifacts_manifest.json`（重写）、`verification.json` `verify_report.md` `candidates.md` `digest.md` `parse_summary.json` `alignment.json`（复制） | `kg_assemble.py` |
 
 - 最终交付以 `$OUT/result.json` 为准；`artifacts_manifest.json` 最后被 `kg_assemble.py` 重写，登记 `--out` 下除自身外的所有文件及 `bytes`/`sha256`，可用来核对“文件数 = 登记数 + 1”。
-- 在真实材料 fixture 上，输出目录有 19 个文件，`artifacts_manifest.json` 的 `files` 为 18 条（`../fixture/output/`）。
+- 在真实材料 fixture 上，输出目录有 19 个文件，`artifacts_manifest.json` 的 `files` 为 18 条（`../../fixture/output/`）。
 
 ---
 
@@ -462,32 +461,32 @@ python3 "$SKILL_DIR/scripts/kg_assemble.py"   --work "$WORK" --out "$OUT" --case
 
 ## 5. 真实材料验证记录（本地 fixture，不是平台案例成绩）
 
-以下数字全部来自 `../fixture/` 下的实跑产物，不是平台评分：
+以下数字全部来自 `../../fixture/` 下的实跑产物，不是平台评分：
 
-**语料**（`../fixture/REPORT.md` §1、§6）
+**语料**（`../../fixture/REPORT.md` §1、§6）
 
 - P1：`PMC13629504` · `10.1016/j.imbio.2026.153241` · Immunobiology 2026 · CC BY-NC-ND 4.0 · **31 段**。
 - P2：`PMC13739966` · `10.1007/s13577-026-01456-3` · Human Cell 2026 · CC BY 4.0 · **35 段**。
-- manifest 的 sha256 与实际文件复算一致（`REPORT.md` §3）；`secondary-publisher.xml` 与 material 的段落 id 精确命中 **35/35**、文本一致（`REPORT.md` §7；`../fixture/output/report.md` 第 16 行）。
+- manifest 的 sha256 与实际文件复算一致（`REPORT.md` §3）；`secondary-publisher.xml` 与 material 的段落 id 精确命中 **35/35**、文本一致（`REPORT.md` §7；`../../fixture/output/report.md` 第 16 行）。
 
-**候选规模**（`../fixture/output/candidates.md` 规模表、`report.md` 第 125 行）
+**候选规模**（`../../fixture/output/candidates.md` 规模表、`report.md` 第 125 行）
 
 - P1：31 段 / 217 句 / 176 候选句 / 310 提及；P2：35 段 / 179 句 / 135 候选句 / 332 提及。
 - 实体候选 88 个，其中跨篇同形候选 16 个（最高频：NLRP3 84 次、IL-1β 63 次）。
 
-**对齐**（`../fixture/output/alignment.json`、`graph.json`、`report.md` §3）
+**对齐**（`../../fixture/output/alignment.json`、`graph.json`、`report.md` §3）
 
 - `alignment.json` 的自动决策：`pairs_examined=59`、`merge_count=7`、`keep_separate_count=0`、`needs_review_count=0`。
 - 最终 `graph.json` 的 `alignment.decisions`：**10 条 = 7 合并 + 3 明确不合并**；3 条 `keep_separate`（A002 C57BL/6J vs BALB/c；A003 NLRP3 inflammasome vs NLRP3；A001 BMDM vs HNEpC）是人工裁定后写入 graph 的，不在 `alignment.json` 里——这就是“自动决策不是结论”的实例。
 
-**图谱与核验**（`../fixture/output/verify_report.md`、`report.md`、`result.json`）
+**图谱与核验**（`../../fixture/output/verify_report.md`、`report.md`、`result.json`）
 
 - **25 个节点 / 20 条边 / 6 条查询**；节点类型：material 10、method 4、metric 4、conclusion 2、finding 2、limitation 1、researcher 1、task 1；各篇覆盖节点：P1 17、P2 15。
 - 关系类型 9 种：`associated_with` `causes` `has_limitation` `measures` `part_of` `reports_value` `supports` `uses_material` `uses_method`。
 - 机械核验：**33/33 通过，`mechanical_overall=1.0`，`overall_kind=mechanical_ratio`**，blocking=0、major=0、minor=0（`verification.json`）。
 - 查询：`executed_count=6`；Q5（`metric_split`）`fused=false`；Q3/Q5/Q6 各带 1 条 `undetermined`；`result.json` 里 3 条 `uncertainties` 全部是 `query_undetermined`。
 - `result.json`：`case_id=kg-fixture-2026-nlrp3`、`status=success`、`contract_mapping` **11 个键全部 satisfied**、`artifacts` 18 条；`coverage` 记录有证据落地的章节 16 个、未覆盖 19 个。
-- `../fixture/output/verify_report.md` 是当前快照（33/33）。`README.md` 里写的 32/33 是 assemble 之前的核验快照（当时 `report.md` 尚未生成，K32 为 minor），两个数字对应不同时点，不是矛盾。
+- `../../fixture/output/verify_report.md` 是当前快照（33/33）。`README.md` 里写的 32/33 是 assemble 之前的核验快照（当时 `report.md` 尚未生成，K32 为 minor），两个数字对应不同时点，不是矛盾。
 
 ---
 

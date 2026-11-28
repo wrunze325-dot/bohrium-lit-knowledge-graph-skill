@@ -11,7 +11,7 @@
    `verification.json` 里 `mechanical_overall = checks_passed / checks_total`（四位小数），并显式带
    `"overall_kind": "mechanical_ratio"` 与一条 `note`（`kg_verify.py:509-537`）。
    它回答的是“K01–K33 里有多少项通过了”，**不回答**“图谱有多正确”“合并对不对”。
-   本地真实材料 fixture 的 `mechanical_overall=1.0` 表示 33 条机械检查全过（`../fixture/output/verification.json`），
+   本地真实材料 fixture 的 `mechanical_overall=1.0` 表示 33 条机械检查全过（`../../fixture/output/verification.json`），
    不表示图谱语义全对——语义项在 `human_only` 与 `verify_report.md` 里列着。
 2. **`status` 与退出码由 blocking/major 计数推导，不由你声明的 `status` 推导：**
    `fail` 当且仅当 blocking ≥1；否则 `partial` 当且仅当 major ≥1；否则 `pass`（`kg_verify.py:510-511`）。
@@ -279,13 +279,13 @@ cp -r ../fixture/output /tmp/repro/output
 python3 scripts/kg_verify.py --work /tmp/repro/work --case ../fixture/input/case.json
 ```
 
-在本机（Windows + Python 3.11，MSYS 环境）实际运行结果：
+按上述命令运行（`cd submission` 之后执行），stdout 与仓库快照一致：
 
 ```json
 {"status": "pass", "blocking": 0, "major": 0, "minor": 0, "passed": "33/33"}
 ```
 
-退出码 `0`。对应的 `verification.json` 是 `pass`，与仓库里 `../fixture/output/verification.json` 的快照一致（该快照也是 33/33、`mechanical_overall=1.0`）。
+退出码 `0`。对应的 `verification.json` 是 `pass`，与仓库里 `../../fixture/output/verification.json` 的快照一致（该快照也是 33/33、`mechanical_overall=1.0`）。
 
 > 说明：`generated_at` 每次运行都不同，所以整份 `verification.json` 的字节不会稳定；稳定的是 `status`、`counts`、`checks_passed`/`checks_total` 以及每个 K 的 `status`。做回归时比较这几项，不要 diff 整个文件。
 

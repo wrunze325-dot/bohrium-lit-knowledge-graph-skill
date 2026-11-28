@@ -10,13 +10,13 @@
 
 - `kg_parse.py` 从 `/input` 产出的 `paragraphs.jsonl` 里，位置只有 `(source_id, paragraph_id)`；`paragraph_id` 优先取 JATS `<p id>`，缺失时由 `kg_jats.py` 按 `节id-p序号` 合成并记入 `synthetic_ids`（`kg_jats.py:78-98`）。全部产物（`graph.json`、`queries.json`、`report.md`、CSV、GraphML）不出现页码字段。
 - 因此**不能**回答“这句话在第几页”。任何“页码”都是自建序号，不得称“原 PDF 页”。
-- fixture 里两篇的段落 id 全部来自 JATS 原生 `<p id>`（合成 id 数为 0，`../fixture/REPORT.md` §6）；真实评测材料的 id 形式由组织方决定，脚本只做字符串匹配。
+- fixture 里两篇的段落 id 全部来自 JATS 原生 `<p id>`（合成 id 数为 0，`../../fixture/REPORT.md` §6）；真实评测材料的 id 形式由组织方决定，脚本只做字符串匹配。
 
 ### 1.2 本包没有图像像素、补充材料、底层数据
 
 - 输入只有正文段落（`material.json` / `primary-material.json` / `secondary-material.json`）与 `secondary-publisher.xml`。**不提供**图像像素、图注之外的图内信息、补充附件、底层临床/实验数据。
 - 规则是“不推断其中数值”：图里画出来但图注没写的内容、补充材料里的表格、图像像素里的数字，一律不进入图谱。`resources/evidence_spec.md` §4 把这几类明确列为“不算证据”。
-- 解析层面也印证这一点：`kg_jats.py` 的 `SKIP_TAGS` 跳过 `ref-list`/`table-wrap`/`fig`/`supplementary-material`/`ack` 等块（`kg_jats.py:12-16`），所以图注、表格、补充材料根本不在段落索引里。fixture 里 P1 跳过 `supplementary-material: 1`（`../fixture/REPORT.md` §8）。
+- 解析层面也印证这一点：`kg_jats.py` 的 `SKIP_TAGS` 跳过 `ref-list`/`table-wrap`/`fig`/`supplementary-material`/`ack` 等块（`kg_jats.py:12-16`），所以图注、表格、补充材料根本不在段落索引里。fixture 里 P1 跳过 `supplementary-material: 1`（`../../fixture/REPORT.md` §8）。
 - 段落文本可能被截断：`kg_jats.py` 的 `max_para_chars=4000`，超长段落截断并标 `truncated=true`（`kg_jats.py:71-98`）。截断后的文本无法为超过 4000 字符的 quote 提供连续子串。
 - 行内公式/上下标已被线性化成纯文本（`SPEC.md` §0 第 6 条）；`secondary-publisher.xml` 留作核对，不对正文做“还原”。
 
@@ -56,14 +56,14 @@
 - **只用标准库**：脚本 import 的是 `argparse`、`glob`、`json`、`os`、`re`、`sys`、`csv`、`shutil`、`xml.etree.ElementTree`、`xml.sax.saxutils`、`hashlib`、`datetime`、`unicodedata`、`tempfile`、`subprocess`、`copy`、`io`、`contextlib`；JATS 解析用 `xml.etree`，**不依赖 lxml/pymupdf**。
 - **不调用模型 API、不联网**：脚本本身 0 次模型请求；模型只由调用本 Skill 的 Agent 提供。
 - 评测环境预算（`SPEC.md` §0）：**64 次模型请求 / 900 秒 / 单次响应 16384 tokens**；Skill 安装在 `/skills/weekly-skill`，输入 `/input`，工作区 `/app/work`，产物 `/app/output`；3 个固定案例 × 3 次重复。
-- 资源上限（`SPEC.md` §0）：≤50 个 UTF-8 文本文件、单文件 ≤500KB、合计 ≤2MB、无符号链接。fixture 的输入规模可作参照：`material.json` 64924 字节、`primary-material.json` 31632、`secondary-material.json` 33376、`secondary-publisher.xml` 87700（`../fixture/REPORT.md` §2）。
+- 资源上限（`SPEC.md` §0）：≤50 个 UTF-8 文本文件、单文件 ≤500KB、合计 ≤2MB、无符号链接。fixture 的输入规模可作参照：`material.json` 64924 字节、`primary-material.json` 31632、`secondary-material.json` 33376、`secondary-publisher.xml` 87700（`../../fixture/REPORT.md` §2）。
 - 900 秒内跑完的主要成本不是脚本，而是 Agent 读 `digest.md`/`candidates.md` 与改图；脚本在 fixture 规模（66 段）上都是秒级。时间不够时按 `USAGE.md` §1.3 降级为骨架图 + `partial`。
 
 ### 3.2 性能上限（**估计**，未做基准测试）
 
 - `kg_parse.py`：与段落数线性；主要成本是 `norm_space` 与 JSON 序列化。2MB 文本量级下可忽略。
-- `kg_candidates.py`：成本 ≈ 句子数 ×（16 组关系正则 + 12 组实体模式）。fixture 两篇共 396 句（P1 217 + P2 179，`../fixture/output/candidates.md` 规模表），即约 1 万次正则匹配，秒级；句子数到 5 万时约 140 万次正则，**估计**数十秒量级。
-- `kg_align.py`：对跨篇条目做两两比较，复杂度 O(跨篇条目对数) ≈ O(n₁×n₂)。fixture 在 25 个节点上 `pairs_examined=59`（`../fixture/output/alignment.json`）；若每篇各 500 个候选实体，约 25 万对，**估计**秒级到十秒级；每篇上千个条目时进入分钟级，不建议。
+- `kg_candidates.py`：成本 ≈ 句子数 ×（16 组关系正则 + 10 组实体模式）。fixture 两篇共 396 句（P1 217 + P2 179，`../../fixture/output/candidates.md` 规模表），即约 1 万次正则匹配，秒级；句子数到 5 万时约 130 万次正则，**估计**数十秒量级。
+- `kg_align.py`：对跨篇条目做两两比较，复杂度 O(跨篇条目对数) ≈ O(n₁×n₂)。fixture 在 25 个节点上 `pairs_examined=59`（`../../fixture/output/alignment.json`）；若每篇各 500 个候选实体，约 25 万对，**估计**秒级到十秒级；每篇上千个条目时进入分钟级，不建议。
 - `kg_verify.py`：每条证据都要对整段做 `norm_space` + 子串查找，成本 ≈ 证据数 × 段落长度；fixture 规模秒级。
 - `kg_export.py`/`kg_assemble.py`：与节点/边/证据数线性，外加几次整文件 sha256；2MB 量级下可忽略。
 - 内存：所有段落一次性读入内存（`paragraphs.jsonl`），2MB 上限下通常几十 MB 以内；这不是问题，但不要把上限调到很大的语料。
