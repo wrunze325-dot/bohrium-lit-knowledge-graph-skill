@@ -2,7 +2,7 @@
  "schema": "litkg/selftest/v1",
  "skill": "lit-knowledge-graph",
  "version": "1.0.0",
- "generated_at": "2026-11-28T10:21:15+08:00",
+ "generated_at": "2026-11-28T10:23:20+08:00",
  "corpus": "合成两篇（虚构作者/数值），不读 examples/、不联网",
  "total": 48,
  "passed": 48,
