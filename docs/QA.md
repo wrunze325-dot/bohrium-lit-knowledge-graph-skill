@@ -29,8 +29,8 @@
 
 **K01 输入可解析（blocking）**
 查什么：`paragraphs.jsonl` 非空；`graph.json` 是 dict 且 `nodes` 是 list。
-怎么判：`not paras` 失败；`graph` 不是 dict 或 `nodes` 不是 list 失败；`nodes: []` 也**通过**（空图由 K23 抓）。
-已知边界：graph 存在但 `nodes=[]` 时 K01 通过、K23（若声明 success）才失败；`paragraphs.jsonl` 有行但文本全空不会出现（`kg_parse.py` 已过滤空段）。
+怎么判：`not paras` 失败；`graph` 不是 dict 或 `nodes` 不是 list 失败；`nodes: []` 也**通过**。
+已知边界：空图只有在 `status="success"` 时才会被 K23 抓；`status="partial"` 时空图能过 K01/K23，最终由 `kg_assemble.py` 判成 `failed`。`paragraphs.jsonl` 有行但文本全空不会出现（`kg_parse.py` 已过滤空段）。
 
 **K02 `case_id` 一致（blocking）**
 查什么：`corpus.case_id` 非空，且 `graph.case_id == corpus.case_id`；传了 `--case` 时还要求 `case.json` 的 `case_id` 与 corpus 一致。
@@ -85,7 +85,7 @@
 **K09 实体类型（blocking）**
 查什么：`node.type ∈ kg_lib.ENTITY_TYPES`（12 类）。
 怎么判：集合成员检查；缺失/拼错都失败。
-已知边界：类型表被 `task.md` 覆盖时不在核验范围——脚本不知道 task 的额外要求（`kg_candidates.py` 也不读 task.md）。
+已知边界：K09 只认 `kg_lib.ENTITY_TYPES` 的 12 类；`task.md` 若要求表外类型，没有合法落点（脚本不读 `task.md`，`case.json` 也只能在合法类型里筛 K22 的必需集）。
 
 **K27 名称在证据里（major）**
 查什么：节点 `name`、或任一 `aliases[].surface`、或 `name` 中长度 >2 的任一词，是否出现在该节点**任一** mention 的 quote 里。
@@ -102,7 +102,7 @@
 **K10 谓词合法（blocking）**
 查什么：`edge.predicate ∈ kg_lib.RELATIONS`（18 个）。
 怎么判：集合成员。
-已知边界：不查中文别名；`same_as` 也在 18 个里，所以单独用 `same_as` 不会被 K10 拦（它的“必须已有 merge”由人工/`K33` 语义约束，机器不强制）。
+已知边界：不查中文别名；`same_as` 也在 18 个里，所以单独用 `same_as` 不会被 K10 拦；它是否真的先有 `merge` 决策，机器不强制（K19 只管决策本身，K33 只管别名覆盖）。
 
 **K11 边端点存在（blocking）**
 查什么：`subject_id`、`object_id` 都在 `node_by_id`。
@@ -112,7 +112,7 @@
 **K12 方向与主客体类型（major）**
 查什么：`relation_allowed(predicate, subject.type, object.type)`——谓词允许的主体类型、客体类型。
 怎么判：`kg_lib.RELATIONS` 里的 `subj`/`obj` 列表；`None` 表示不限。
-已知边界：`kg_lib.RELATIONS` 与 `resources/relation_vocabulary.json` 有一处不一致：`part_of` 在 `kg_lib` 里是 `None/None`（不限），resource 里是 `task/method`。**K12 实际使用 `kg_lib`，所以 `part_of` 不限类型**（见不一致清单）。`study` 这个类型在 `kg_lib.ENTITY_TYPES` 里不存在，所以 SPEC 里“study → …”的写法无法直接落成节点类型。
+已知边界：`kg_lib.RELATIONS` 与 `resources/relation_vocabulary.json` 有一处不一致：`part_of` 在 `kg_lib` 里是 `None/None`（不限），resource 里是 `task/method`。**K12 实际使用 `kg_lib`，所以 `part_of` 不限类型**。`study` 这个类型在 `kg_lib.ENTITY_TYPES` 里不存在，所以 SPEC 里“study → …”的写法无法直接落成节点类型。
 
 **K13 自环（major）**
 查什么：`subject_id == object_id`。
@@ -151,7 +151,7 @@
 怎么判：`kg_lib.numbers()` 抽 `\d+([.,]\d+)*`，字符串包含判断（`kg_verify.py:199-212`）。
 已知边界：
 - 端点名的数字可以用**节点自己的 mention** 满足（比“边证据”宽）；`comparator`/`dataset` 不行。
-- 数字写法变化会失败：`42%` vs `42 %`、`1.3` vs `1·3`、`p<0.01` vs `p < 0.01`（token 本身是 `0.01`，通常没问题）；长度 1 的数字（如 `IL-1` 的 `1`）不查。
+- 数字写法变化会失败：`1.3` vs `1·3`（后者 token 是 `1`、`3`，不含 `1.3`）、`42%` vs `0.42`（一个 token 是 `42`，另一个是 `0.42`）；长度 1 的数字（如 `IL-1` 的 `1`）不查；`42%` vs `42 %` 都含 token `42`，不会失败。
 - 不查数值是否被换算/取整（K17 只查字面出现）。
 
 **K18 普通边单篇证据（blocking）**
@@ -168,7 +168,7 @@
 - `action=="merge"` 时，evidence 的 `source_id` 去重 ≥2。
 怎么判：上述条件逐条检查（`kg_verify.py:278-310`）。
 已知边界：
-- **`keep_separate` 只要求 evidence 非空（1 条即可）**；`SKILL.md`/`SPEC.md` 说“每条决策两侧各有至少一条证据”，代码只对 `merge` 强制双侧。
+- **`keep_separate` 只要求 evidence 非空（1 条即可）**；`SPEC.md` §2.1 说“每条决策都要有 evidence（两侧各自至少一条，可回原文）”，代码只对 `merge` 强制双侧（`SKILL.md` §3.2 把“两侧各有证据”写成 merge 的硬条件，与代码一致）。
 - 不校验 `left`/`right` 的 `node_id` 是否存在，也不校验左右 source 与 evidence 的 source 是否对应；`merged_into` 不校验。
 - `alignment.json` 的 `needs_review[]` 不是 `decisions`，不会进入这项检查——它们必须由你写进 graph。
 
@@ -232,7 +232,7 @@
 **K32 报告存在（minor）**
 查什么：同目录下 `report.md` 存在。
 怎么判：`os.path.isfile`。
-已知边界：第一次 verify（assemble 之前）必然失败——这是顺序提示；assemble 生成 `report.md` 后再 verify 就通过。
+已知边界：在第一次 assemble 之前（`output` 里还没有 `report.md` 时）必然失败——这是顺序提示；assemble 生成 `report.md` 后再 verify 就通过。
 
 **K33 别名有决策（minor）**
 查什么：`papers` 跨篇、且 `aliases` 的 surface 去重后 >1 的节点，是否存在一条 `basis` 非空的决策，其 `left`/`right` 的 `name` 的 `norm_key` 落在“该节点 `norm_key` + 各 alias 的 `norm_key`”集合里。
@@ -315,7 +315,7 @@ python3 scripts/kg_verify.py --work /tmp/repro/work --case ../fixture/input/case
 }
 ```
 
-- 失败项对象字段：`code`、`level`（blocking|major|minor）、`status`（fail）、`message`、`where`、`how_to_fix`；成功项只有 `code`/`level`/`status`/`message`。
+- 失败项对象字段：`code`、`level`（blocking|major|minor）、`status`（fail）、`message`、`where`、`how_to_fix`；成功项也有这 6 个键，但 `where`/`how_to_fix` 通常为 `null`。
 - `checks` 的条数 = `checks_total`；`blocking_failures` 等三个数组是 `checks` 里对应级别的失败子集。
 - 人读版是同一目录下的 `verify_report.md`：按 blocking → major → minor 列失败项与修法，再列通过项与“只能人工判断”。
 
@@ -334,7 +334,7 @@ python3 scripts/kg_verify.py --work /tmp/repro/work --case ../fixture/input/case
 
 | 弱点 | 依据 | 后果 |
 |---|---|---|
-| K30 是弱检查 | 仅当 id 升序且键非升序才失败（`kg_verify.py:475-483`）；fixture 图节点数组非 id 升序却通过 | 非确定性可能漏检；靠 `assign_*_ids` 保证 |
+| K30 是弱检查 | 仅当 id 升序且键非升序才失败（`kg_verify.py:475-483`）；fixture 图节点数组非 id 升序却通过 | 非确定性可能漏检；靠 `kg_lib.assign_node_ids/assign_edge_ids/assign_decision_ids` 保证 |
 | K22 硬编码默认 6 类 | 不读 `output_contract`，不读 `task.md`（`kg_verify.py:369-381`） | 论文没有 researcher/conclusion 时误判 major；需用 `case.json` 的 `required_entity_types` 覆盖 |
 | K21 硬编码 ≥3 | 不读合同 `queries.min_count`（`kg_verify.py:337-338`） | 合同要求更多查询时 K21 不兜底 |
 | K24 把“queries.json 缺失”算作不可序列化 | `kg_verify.py:400-413` | 第一次 verify 会因顺序问题出现双 blocking |

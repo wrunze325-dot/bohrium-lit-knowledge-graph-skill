@@ -38,9 +38,9 @@
 - 节点成立的最低条件是**它的名字能回到原文**：每个节点必须有 `mentions[]`，每条 mention 有 `source_id` + `paragraph_id` + `quote`，`quote` 是该段落的**逐字连续子串**。机器查 K07（有 mention）、K04（段落存在）、K05（连续子串）、K26（反向核：mention 的段落 id 不编造）、K27（名字出现在自己的证据里，允许显式声明的 `aliases` 或名字里的词）。
 - 节点类型受控 12 类（`kg_lib.ENTITY_TYPES`），K09 检查；不在表里的概念没有位置。
 - 候选实体由 `kg_candidates.py` 的 `PATTERNS` 从原文命中（基因/蛋白名、细胞系、方法名、指标、物种等，`kg_candidates.py:70-119`），`kg_build.py` 还会过滤 `GENERIC` 泛词（cells、protein、sample、data…，`kg_build.py:30-36`）。
-- `level` 字段把“类型级概念”和“具体实例”分开；名字里出现 `ATCC`/`RRID`/`CVCL`/`DSMZ`/`lot`/`batch`/`passage`/`P12` 时自动视为 `instance`（`kg_align.py:40-47`）。
+- `level` 字段把“类型级概念”和“具体实例”分开；`kg_align.py`（比较候选时）与 `kg_build.py`（建节点时）会按名字里的 `ATCC`/`RRID`/`CVCL`/`DSMZ`/`lot`/`batch`/`passage`/`P12` 判定 `instance`（`kg_align.py:40-47`）；你自己写的 `graph.json` 节点不会被脚本改写，要自己把 `level` 写对。
 
-**这层挡住了什么**：模型编造的节点在 K27/K04/K05 上过不去；`#/type` 不受控在 K09 上过不去。
+**这层挡住了什么**：模型编造的节点在 K27/K04/K05 上过不去；`type` 不受控在 K09 上过不去。
 
 ### 1.2 连得对（关系）
 
@@ -50,7 +50,7 @@
 
 - 18 个受控谓词，方向恒为 subject → object，允许的主客体类型写在 `kg_lib.RELATIONS`（K10 检查谓词合法、K12 检查方向与类型、K13 查自环）。
 - 候选句只提供**线索**，不生成结论：`CUES` 是 16 组正则线索（`kg_candidates.py:31-66`），`candidates.md` 开头明确“这是原料，不是图谱”。
-- 条件、比较对象、数据集、单位进 `qualifiers`；K16 要求 `qualifiers.scope`/`conditions`（长度 ≥8）能在证据里找到，K17 要求端点名与 `comparator`/`dataset` 里的数字能在证据里找到。
+- 条件、比较对象、数据集、单位进 `qualifiers`；K16 要求 `qualifiers.scope`/`conditions`/`population`/`time`（长度 ≥8）能在证据里找到，K17 要求端点名与 `comparator`/`dataset` 里的数字能在证据里找到。
 - 否定与情态是字段而不是谓词的一部分：`polarity ∈ affirm|negate|unknown`，`modality ∈ asserted|hedged|hypothesis`；K15 用 `kg_lib.negations()`/`hedges()` 的正则检查 `evidence[0]`。否定若只是附带信息，要求写进 `qualifiers.other`。
 - 重复三元组必须用 `dup_of` 指向首条（K14）。
 
@@ -224,8 +224,8 @@ fixture 里的真实例子：A002 `C57BL/6J mice`(P1) vs `BALB/c mice`(P2) 判 `
 **例外为什么是 `contradicts` 与 `same_as`：**
 
 - `contradicts` 表达的就是**两篇之间的关系**，本身需要两侧证据；混篇不是污染，而是语义。
-- `same_as` 是“已判 merge 之后”的显式对齐边；它本来就跨篇，但前提是 `alignment.decisions` 里有 `merge` 决策（K19/K33 管依据与别名覆盖），且不能替代对齐决策。
-- 例外只放开 `source_id` 的混用，不放开其他检查：K04/K05 仍逐条查段落与连续子串，K19 仍要求决策两侧可回原文。
+- `same_as` 是“已判 merge 之后”的显式对齐边；它本来就跨篇，但前提是 `alignment.decisions` 里有 `merge` 决策（K33 会查跨篇别名有没有对应决策；`same_as` 本身没有专门核验码），且不能替代对齐决策。
+- 例外只放开 `source_id` 的混用，不放开其他检查：K04/K05 仍逐条查段落与连续子串；对齐决策的证据仍要可回原文（K19）。
 
 ### 4.2 跨篇数值一律 `fused=false`
 
@@ -244,7 +244,7 @@ fixture 里的真实例子：A002 `C57BL/6J mice`(P1) vs `BALB/c mice`(P2) 判 `
 
 ## 5. id 的确定性分配
 
-`kg_lib.py` 有四个分配函数，都是排序后编号，不依赖数组插入顺序：
+`kg_lib.py` 有四个分配函数：前三个按排序键编号（不依赖数组插入顺序），`assign_query_ids` 按输入顺序编号：
 
 | 函数 | 排序键 | 结果 |
 |---|---|---|
@@ -277,12 +277,12 @@ fixture 里的真实例子：A002 `C57BL/6J mice`(P1) vs `BALB/c mice`(P2) 判 `
 | 对齐 | 通常只合并，不记录“为什么不合并” | `merge` 与 `keep_separate` 同为决策，带 `basis`/`evidence`/`risk` | K19/K20/K33；`report.md` §3 的决策表 |
 | 查询 | 描述“可以怎么查” | spec 真执行，答案带子图/证据/`undetermined` | K21/K29；`queries.json` 的 `executed`/`evidence` |
 | 状态诚实 | “完成”是主观声明 | blocking 未清不得 success；核验陈旧自动压 partial；缺图也产出 failed | K23；`kg_assemble.py::_verification_is_stale` |
-| 可复算 | 每次生成不同，难 diff | 4 个确定性 id 分配函数 + `litkg/selftest/v1` 报告 | K30；`tests/selftest_report.json`（48/48） |
+| 可复算 | 每次生成不同，难 diff | 确定性 id 分配（3 个按排序键 + 1 个按输入顺序）+ `litkg/selftest/v1` 报告 | K30；`tests/selftest_report.json`（48/48） |
 | 预算 | 取决于模型调用次数 | 脚本本身 0 次模型调用；预算只花在 Agent 读/写上 | 脚本 import 列表只有标准库 |
 
 **在真实材料上的机制证据**（本地 fixture，非平台成绩；数字来源见 `USAGE.md` §5）：
 
-- 66 段文本上抽出 25 节点 / 20 边，`verify_report.md` 显示 **33/33** 机械核验通过，K07（每节点有 mention）、K18（单篇证据）、K19（10 条决策两侧可回原文）都是 0 失败——不是“看起来有证据”，是逐条子串匹配过。
+- 66 段文本上抽出 25 节点 / 20 边，`verify_report.md` 显示 **33/33** 机械核验通过，K07（每节点有 mention）、K18（单篇证据）、K19（10 条决策的证据均可回原文）都是 0 失败——不是“看起来有证据”，是逐条子串匹配过。
 - 10 条对齐决策里 **3 条是 `keep_separate`**（C57BL/6J vs BALB/c、NLRP3 inflammasome vs NLRP3、BMDM vs HNEpC），也就是说“不合并”被当作交付物记录了下来。
 - 6 条查询全部 `executed=true`，其中 3 条带 `undetermined`；Q5（`metric_split`）`fused=false`。
 - `alignment.json` 只有 7 条自动 `merge`，最终图里有 10 条决策——自动决策不是结论，这个差值就是人工判断的落点。

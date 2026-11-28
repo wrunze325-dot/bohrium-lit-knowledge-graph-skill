@@ -166,12 +166,12 @@
     {
       "id": "part_of",
       "zh": "属于",
-      "definition": "主体是客体的一部分（任务/方法的层级）。",
-      "subject_types": ["task", "method"],
-      "object_types": ["task", "method"],
-      "surface_cues": ["part of", "consists of", "composed of", "subset of"],
-      "anti_patterns": ["把『使用了』写成『属于』"],
-      "example_edge": "exon 4 knockout —[part_of]→ TP53 knockout"
+      "definition": "主体是客体的一部分。两类常见用法：(1) 任务/方法的层级（子任务、子流程）；(2) 材料的组分关系（蛋白是复合体的组分、外显子是基因的组分）。",
+      "subject_types": null,
+      "object_types": null,
+      "surface_cues": ["part of", "consists of", "composed of", "subset of", "component of", "subunit of"],
+      "anti_patterns": ["把『使用了』写成『属于』", "把『相关』写成『属于』（组分关系要有原文的 composed of / part of 措辞）"],
+      "example_edge": "NLRP3 —[part_of]→ NLRP3 inflammasome"
     },
     {
       "id": "instance_of",

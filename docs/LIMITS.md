@@ -23,7 +23,7 @@
 ### 1.3 同篇多格式不算跨篇证据
 
 题面硬约束：同一篇论文的 JSON + Markdown + XML 只算**一个来源**。
-代码里的落点：`source_id` 来自 `corpus-manifest.json`（身份唯一权威，`kg_parse.py:299-310`）；`paragraphs.jsonl` 按 `(source_id, paragraph_id)` 去重；K18 按 `source_id` 判断是否跨篇。因此同篇的第二种文件不会产生第二个 `source_id`，也就不会成为“跨篇证据”。
+代码里的落点：有 `corpus-manifest.json` 时 `source_id` 与论文身份来自 manifest（唯一权威，`kg_parse.py:299-310`）；没有 manifest 时按文件名/默认 `P1`/`P2` 推（`kg_parse.py:233-257`）。`paragraphs.jsonl` 按 `(source_id, paragraph_id)` 去重；K18 按 `source_id` 判断是否跨篇。因此同篇的第二种文件不会产生第二个 `source_id`，也就不会成为“跨篇证据”。
 本包只提供 `secondary-publisher.xml` 做**交叉核对**（`kg_parse.py:356-388`），它的作用是发现 material 与 XML 的差异（写入 `corpus.xml_crosscheck` 与 `uncertainties`），不是补充证据。
 
 ### 1.4 输入容错不等于输入正确
@@ -42,7 +42,7 @@
 1. **语义正确性不由机器判定。** `kg_verify.py` 只查可复算的字面事实（存在、唯一、子串、枚举、集合、计数）；“这条边是否真的成立”“合并是否在语义上正确”只能人工确认，`verification.json.human_only` 与 `verify_report.md` 明列（`kg_verify.py:531-536`）。逐项清单见 `QA.md` §2。
 2. **抽取粒度是判断。** 同一段话可以合法地抽成 3 条边或 6 条边；`kg_candidates.py` 只提供候选句，`kg_build.py` 只是下限。粒度取决于任务与下游用途，脚本不替你决定。
 3. **不做 OCR / 图像理解。** 输入是文本；扫描件、无文字层 PDF、图片里的数值不在处理范围。`kg_jats.py` 只处理 JATS XML。
-4. **不做在线核验。** 不联网确认 DOI 是否存在、版本是否更新、许可证是否仍然有效。`kg_parse.py` 原样搬运 DOI 字符串；`kg_verify.py` **没有任何 DOI 检查**（`SKILL.md` §11.5 说“DOI 只查格式”，与当前代码不一致，见 `docs/QA.md` 对应条目与最终不一致清单）。
+4. **不做在线核验。** 不联网确认 DOI 是否存在、版本是否更新、许可证是否仍然有效。`kg_parse.py` 原样搬运 DOI 字符串；`kg_verify.py` **没有任何 DOI 检查**（K 表里没有这一项：代码既不联网，也不校验 DOI 语法）。
 5. **不评价论文对错。** 图谱记录作者报告了什么，不重算实验、不判断结论是否为真、不给论文打分。`kg_query.py` 的答案只来自图谱与段落索引，不引入外部知识。
 6. **两篇之间不合成结论。** 跨篇只能“分列对照 + 对齐决策 + 冲突记录”。普通边单篇证据（K18）；跨篇数值一律 `fused=false`（`kg_query.py:211-233`）；节点合并 ≠ 数值合并。
 7. **生成候选/骨架的规则是英文正则。** `kg_candidates.py` 的 `CUES`（16 组关系线索）与 `PATTERNS`（实体提及模式）都是英文（`kg_candidates.py:31-119`）。中文论文上候选近空、骨架图几乎不可用，只能由 Agent 直接读段落写图。
@@ -53,11 +53,11 @@
 
 ### 3.1 运行环境与预算
 
-- **只用标准库**：脚本 import 的是 `argparse`、`glob`、`json`、`os`、`re`、`sys`、`csv`、`shutil`、`xml.etree.ElementTree`、`xml.sax.saxutils`、`hashlib`、`datetime`、`unicodedata`、`tempfile`、`subprocess`、`copy`、`io`、`contextlib`；JATS 解析用 `xml.etree`，**不依赖 lxml/pymupdf**。
+- **只用标准库**：脚本 import 的是 `argparse`、`glob`、`json`、`os`、`re`、`sys`、`csv`、`shutil`、`xml.etree.ElementTree`、`xml.sax.saxutils`、`hashlib`、`datetime`、`unicodedata`、`tempfile`、`subprocess`、`copy`、`io`、`contextlib`（`kg_selftest.py` 还在函数内 `import time`）；JATS 解析用 `xml.etree`，**不依赖 lxml/pymupdf**。
 - **不调用模型 API、不联网**：脚本本身 0 次模型请求；模型只由调用本 Skill 的 Agent 提供。
 - 评测环境预算（`SPEC.md` §0）：**64 次模型请求 / 900 秒 / 单次响应 16384 tokens**；Skill 安装在 `/skills/weekly-skill`，输入 `/input`，工作区 `/app/work`，产物 `/app/output`；3 个固定案例 × 3 次重复。
 - 资源上限（`SPEC.md` §0）：≤50 个 UTF-8 文本文件、单文件 ≤500KB、合计 ≤2MB、无符号链接。fixture 的输入规模可作参照：`material.json` 64924 字节、`primary-material.json` 31632、`secondary-material.json` 33376、`secondary-publisher.xml` 87700（`../../fixture/REPORT.md` §2）。
-- 900 秒内跑完的主要成本不是脚本，而是 Agent 读 `digest.md`/`candidates.md` 与改图；脚本在 fixture 规模（66 段）上都是秒级。时间不够时按 `USAGE.md` §1.3 降级为骨架图 + `partial`。
+- 900 秒内跑完的主要成本不是脚本，而是 Agent 读 `digest.md`/`candidates.md` 与改图；脚本在 fixture 规模（66 段）上都是秒级（未做基准测试，性能量级见 §3.2）。时间不够时按 `USAGE.md` §1.3 降级为骨架图 + `partial`。
 
 ### 3.2 性能上限（**估计**，未做基准测试）
 
@@ -70,7 +70,7 @@
 
 ### 3.3 时间与产物
 
-- `kg_verify.py` 的 K31/K32 依赖“先 export/assemble”的顺序；第一次 verify 会看到 minor 失败，这是流程提示，不是数据错误。
+- `kg_verify.py` 的 K31/K32 依赖“先 export/assemble”的顺序；输出目录里还没有导出件/报告时 verify 会看到 minor 失败，这是流程提示，不是数据错误。
 - `kg_assemble.py` 的 `verification_stale` 只看 mtime（秒级精度）：在同一秒内改图又重验，理论上可能漏判——按流程重跑即可，不要依赖“刚好没触发”。
 - `verification.json` 的 `generated_at` 每次都变，整文件不可 diff；回归时比较 `status`/`counts`/`checks` 的 `code+status`。
 
@@ -128,14 +128,14 @@
 |---|---|---|
 | 实体类型（增删/必抽标记） | `scripts/kg_lib.py::ENTITY_TYPES`（`REQUIRED_TYPES` 由它推导）+ `resources/entity_types.json`（`types[].required_default`）；若改数据契约还要改 `SPEC.md` §3.1 | K09 会拒绝新类型，或 K22 仍按旧必抽集判 |
 | 关系谓词/允许类型 | `scripts/kg_lib.py::RELATIONS` + `resources/relation_vocabulary.json` | K10/K12 失败；`part_of` 目前两处就不一致（`kg_lib` 不限类型，resource 限 `task/method`） |
-| 对齐依据 `basis` | `scripts/kg_lib.py::ALIGN_BASIS`；`docs/QA.md` §3 与 `METHOD.md` §3 同步说明 | K19 会拒绝新依据 |
+| 对齐依据 `basis` | `scripts/kg_lib.py::ALIGN_BASIS`；`docs/METHOD.md` §3 与 `docs/QA.md` 的 K19 条目同步说明 | K19 会拒绝新依据 |
 | 查询模板 | `scripts/kg_query.py::TEMPLATES` + `resources/query_templates.json`（`templates[].id`/`params`）；`docs/USAGE.md` §3.4 的表格同步 | 模板名对不上时查询 `executed=false`，K21 失败 |
 | `qualifiers` 检查键 | `scripts/kg_verify.py` 的 K16（当前是 `scope`/`conditions`/`population`/`time`）与 K17（`comparator`/`dataset`）+ `resources/graph_schema.json`/`field_dictionary.json` + `SPEC.md` §2.1 | 字段示例与检查键继续偏离（当前 `units`/`other` 不查、`population`/`time` 不在示例里） |
 | 核验码/级别 | `scripts/kg_verify.py` 的 `BLOCKING`/`MAJOR` 集合 + `SPEC.md` §4 + `SKILL.md` §7 的 K 表 + 本文档 | 文档与实现不一致 |
 
 ### 5.2 版本号规则（约定，未被代码强制）
 
-当前只有一个版本字符串 `kg_lib.VERSION = "1.0.0"`，各 `resources/*.json` 也各带 `"version": "1.0.0"`；没有自动版本检查。建议的规则（写进维护纪律，不依赖工具）：
+当前只有一个版本字符串 `kg_lib.VERSION = "1.0.0"`；`resources/` 里多数文件带 `"version": "1.0.0"`（`graph_schema.json` 与 `result_template.json` 没有该字段）；没有自动版本检查。建议的规则（写进维护纪律，不依赖工具）：
 
 - **major**：数据契约变化（`graph.json`/`queries.json`/`result.json` 的必需字段、schema 名、输入契约、核验码增删或级别变化）。这类变化会让旧产物无法通过新核验。
 - **minor**：向后兼容的能力扩展或行为变化（新增实体类型/谓词/对齐依据/查询模板、新增核验项但不改旧判据、容错范围扩大）。

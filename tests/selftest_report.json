@@ -2,7 +2,7 @@
  "schema": "litkg/selftest/v1",
  "skill": "lit-knowledge-graph",
  "version": "1.0.0",
- "generated_at": "2026-11-28T10:23:20+08:00",
+ "generated_at": "2026-11-28T10:34:36+08:00",
  "corpus": "合成两篇（虚构作者/数值），不读 examples/、不联网",
  "total": 48,
  "passed": 48,
@@ -37,7 +37,7 @@
   {
    "case": "P06 骨架图能生成",
    "ok": true,
-   "detail": "{\"ok\": true, \"nodes\": 6, \"edges\": 3, \"decisions\": 6, \"graph\": \"E:\\\\比赛专用\\\\knowledgegraph\\\\work\\\\selftest\\\\work\\\\graph.json\"}"
+   "detail": "{\"ok\": true, \"nodes\": 6, \"edges\": 3, \"decisions\": 6, \"graph\": \"tmp\\\\final_selftest\\\\work\\\\graph.json\"}"
   },
   {
    "case": "P08 自动拟题 ≥3 条",

@@ -41,7 +41,9 @@ python3 "$SKILL_DIR/scripts/kg_align.py"      --work "$WORK"
 #    预算紧时可先跑 kg_build.py 出骨架图（见 1.3），再在骨架上改。
 
 python3 "$SKILL_DIR/scripts/kg_verify.py" --work "$WORK" --case "$CASE"
-# 读 $WORK/verify_report.md：按 blocking → major 修图；改完重跑本行，直到 blocking = 0
+# 读 $WORK/verify_report.md：按 blocking → major 修图；改完重跑本行。
+# 注意：此时 queries.json 尚未生成，K21/K24 会报 blocking，属预期；
+# 本轮只看图相关 blocking（K04/K05/K07/K08/K09/K10/K11/K14/K18/K19/K26）。
 
 python3 "$SKILL_DIR/scripts/kg_query.py" --work "$WORK" --propose
 python3 "$SKILL_DIR/scripts/kg_query.py" --work "$WORK"
@@ -56,6 +58,7 @@ python3 "$SKILL_DIR/scripts/kg_assemble.py" --work "$WORK" --out "$OUT" --case "
 - `kg_export.py` 必须在最终 `kg_verify.py` 之前：K31/K32 检查 `<WORK 父目录>/output` 下的 `nodes.csv`/`edges.csv`/`report.md`，导出与组装没做时这两项必然失败（minor）。
 - `kg_assemble.py` 必须在最终 `kg_verify.py` 之后：它比对 `verification.json` 与 `graph.json` 的 mtime，核验早于图时把 `status` 压到 `partial`，并往 `uncertainties` 写一条 `verification_stale`（`kg_assemble.py::_verification_is_stale`）。
 - 改图后若 node/edge id 变了，`queries.json` 里的引用会失效（K21 检查 `nodes`/`edges` 必须真实存在）。推荐先定图、再跑查询；改图后按 `query → export → verify → assemble` 重跑。
+- **minor 不影响 `status`**：K31/K32 是 minor，`status` 只由 blocking/major 决定。第一次 assemble 之前，最终 verify 会有一项 K32（`report.md` 未生成）；想要输出目录里也是 33/33 的快照，就在 assemble 之后再跑一次 verify → assemble（第二次 assemble 会用新核验件覆盖输出里的 `verification.json`）。
 
 **交付判定：** `result.json` 的 `status` 由 `kg_assemble.py` 依核验结果决定，只会被压低、不会被抬高：
 `verification.status=fail` 且有节点 → 至多 `partial`；无节点/无图 → `failed`；`partial` 或核验陈旧 → `partial`；否则取 `graph.json` 自己声明的 `success|partial|failed`（`kg_assemble.py:54-66`）。
@@ -162,6 +165,8 @@ python3 "$SKILL_DIR/scripts/kg_assemble.py"   --work "$WORK" --out "$OUT" --case
 
 所有脚本位于 `scripts/`，共享内核是 `kg_lib.py`。下表之后是每个脚本的详细参数与退出码。
 
+退出码只有三种约定：`0`=成功、`1`=成功但有未修的 major（**仅 `kg_verify.py`**；`kg_selftest.py` 用 `1` 表示有用例失败）、`2`=失败（输入不可解析/前置产物缺失/自校验不通过）。`kg_assemble.py` 恒返回 0（包括写出诚实的 `failed` 结果），只有未捕获异常才会非 0；`kg_jats.py` 是模块入口，异常时按 Python 默认非 0。
+
 | 脚本 | 作用 | 主要产物 | 退出码 |
 |---|---|---|---|
 | `kg_parse.py` | `/input` → 段落索引（唯一锚点） | `corpus.json` `paragraphs.jsonl` `anchors.csv` `digest.md` `parse_summary.json` | 0 / 2 |
@@ -189,7 +194,7 @@ python3 "$SKILL_DIR/scripts/kg_assemble.py"   --work "$WORK" --out "$OUT" --case
 ### 2.2 `kg_jats.py`
 
 - 作用：JATS XML → `{source_id, meta, paragraphs, skipped, synthetic_ids}`，供 `kg_parse.py` 交叉核对与 fixture 构建。
-- 用法（无 argparse，位置参数）：`python3 scripts/kg_jats.py <xml路径> [source_id]`，默认 `source_id=P1`，打印一行 JSON。
+- 用法（无 argparse，位置参数）：`python3 scripts/kg_jats.py <xml路径> [source_id]`，默认 `source_id=P1`，打印多行 JSON。
 - 读：XML 文件；不写文件。
 - 退出码：成功 0；文件不存在等异常时 Python 非 0（无自定义退出码语义）。
 - 边界：跳过 `ref-list`/`table-wrap`/`fig`/`supplementary-material`/`ack` 等块（`kg_jats.py:12-16`），图注不进段落；单段超过 `max_para_chars=4000` 会截断并标 `truncated=true`（`kg_jats.py:71-98`）；`<p>` 无 `id` 时按 `节id-p序号` 合成段落 id 并记入 `synthetic_ids`。
@@ -233,7 +238,7 @@ python3 "$SKILL_DIR/scripts/kg_assemble.py"   --work "$WORK" --out "$OUT" --case
 ### 2.7 `kg_query.py`
 
 - 作用：按图拟查询 / 执行 `queries_spec.json`，把答案、子图、证据与“无法确定”一起写出来。
-- 参数：`--work`、`--propose`（按图内容自动拟 4–6 条并写 spec，不执行）、`--max-queries`（默认 6）。
+- 参数：`--work`、`--propose`（按图内容自动拟 3–6 条并写 spec，不执行）、`--max-queries`（默认 6）。
 - 读：`graph.json`、`paragraphs.jsonl`、`queries_spec.json`（存在则执行；不存在会自动拟题并落盘）、`alignment.json`（graph 无决策时回退）。
 - 写：`queries_spec.json`（拟题时）、`queries.json`（执行结果）。
 - 退出码：`0`（单条模板未知/执行异常时该条记 `executed=false` + `undetermined`，整体仍 0，由 K21 抓）；`2` `graph.json` 缺失或 `nodes` 为空。
@@ -306,7 +311,7 @@ python3 "$SKILL_DIR/scripts/kg_assemble.py"   --work "$WORK" --out "$OUT" --case
 
 - 这是**摘自 `../../fixture/output/graph.json` 的真实节点 N012**（此处为演示追加，`node_id` 改成 N026）。它会经过 K04（段落存在）、K05（连续子串）、K07（有 mention）、K09（类型合法）、K27（名字在证据里）检查。
 - **不要重排 `node_id`**：`queries.json` 的 `nodes`/`edges` 引用的是 id，重排后 K21 会失败。新增就追加；真需要重排，就重跑 `kg_query.py`。
-- 若名字带 `ATCC`/`RRID`/`CVCL`/`DSMZ`/`lot`/`batch`/`passage`/`P12` 这类标记，`kg_align.py` 会把它视为 `instance`（`kg_align.py:40-47`）；`instance` 跨篇出现时 K20 要求有 merge 决策，否则应拆成两个节点。
+- 若名字带 `ATCC`/`RRID`/`CVCL`/`DSMZ`/`lot`/`batch`/`passage`/`P12` 这类标记，`kg_align.py` 会把它视为 `instance`（`kg_align.py:40-47`）；`instance` 跨篇出现时 K20 要求有 merge 决策；若实际不是同一实例，按 `LIMITS.md` §4 处理（给实例名加可区分的后缀并写 `keep_separate`，或合并为一个节点并在 `uncertainties` 说明不可等同）。
 
 ### 3.2 补一条边
 
@@ -378,7 +383,7 @@ python3 "$SKILL_DIR/scripts/kg_assemble.py"   --work "$WORK" --out "$OUT" --case
 
 - 这是**摘自 `../../fixture/output/graph.json` 的真实决策 A002**。
 - 写成 `merge` 时 `merged_into` 填目标 `node_id`，且两侧来源必须不同（K19）。
-- 注意 **K08**：同 `type` 同 `norm_key` 的两个节点不能共存。若你判两条同名记录“不该合并”，节点层要么仍合并成一个节点（决策记录“不该合并”无意义），要么给实例名加上批次/目录号后缀让 `norm_key` 不同。这个张力见 `LIMITS.md` §4。
+- 注意 **K08**：同 `type` 同 `norm_key` 的两个节点不能共存。若你判两条同名记录“不该合并”：图里只能保留一个节点（K08），此时不要写 `keep_separate`（会与节点状态自相矛盾）；要拆成两个节点，就给实例名加上批次/目录号后缀让 `norm_key` 不同，再写 `keep_separate` 与 `different_level`/`different_condition` 等依据。这个张力见 `LIMITS.md` §4。
 - 改完决策后按 `verify → query → export → verify → assemble` 重跑（决策会影响查询答案与 `alignment_report`）。
 
 ### 3.4 加一条自定义查询 spec
@@ -437,7 +442,7 @@ python3 "$SKILL_DIR/scripts/kg_assemble.py"   --work "$WORK" --out "$OUT" --case
 | `$OUT` | `nodes.csv` `edges.csv` `evidence.csv` `evidence.jsonl` `graph.graphml` `graph.dot` `queries.md` `artifacts_manifest.json`（+ 复制 `graph.json` `queries.json`） | `kg_export.py` |
 | `$OUT` | `result.json` `report.md` `result.md` `artifacts_manifest.json`（重写）、`verification.json` `verify_report.md` `candidates.md` `digest.md` `parse_summary.json` `alignment.json`（复制） | `kg_assemble.py` |
 
-- 最终交付以 `$OUT/result.json` 为准；`artifacts_manifest.json` 最后被 `kg_assemble.py` 重写，登记 `--out` 下除自身外的所有文件及 `bytes`/`sha256`，可用来核对“文件数 = 登记数 + 1”。
+- 最终交付以 `$OUT/result.json` 为准；`artifacts_manifest.json` 最后被 `kg_assemble.py` 重写，登记 `--out` 下除自身外的所有文件及 `bytes`/`sha256`，可用来核对“目录文件数 = 登记数 + 1”（assemble 重写后成立）。
 - 在真实材料 fixture 上，输出目录有 19 个文件，`artifacts_manifest.json` 的 `files` 为 18 条（`../../fixture/output/`）。
 
 ---
@@ -486,7 +491,7 @@ python3 "$SKILL_DIR/scripts/kg_assemble.py"   --work "$WORK" --out "$OUT" --case
 - 机械核验：**33/33 通过，`mechanical_overall=1.0`，`overall_kind=mechanical_ratio`**，blocking=0、major=0、minor=0（`verification.json`）。
 - 查询：`executed_count=6`；Q5（`metric_split`）`fused=false`；Q3/Q5/Q6 各带 1 条 `undetermined`；`result.json` 里 3 条 `uncertainties` 全部是 `query_undetermined`。
 - `result.json`：`case_id=kg-fixture-2026-nlrp3`、`status=success`、`contract_mapping` **11 个键全部 satisfied**、`artifacts` 18 条；`coverage` 记录有证据落地的章节 16 个、未覆盖 19 个。
-- `../../fixture/output/verify_report.md` 是当前快照（33/33）。`README.md` 里写的 32/33 是 assemble 之前的核验快照（当时 `report.md` 尚未生成，K32 为 minor），两个数字对应不同时点，不是矛盾。
+- `../../fixture/output/verify_report.md` 与 `verification.json` 是同一份当前快照（33/33、`mechanical_overall=1.0`）；`README.md` 的“本地验证”一节也写 33/33。若在 assemble 之前单独重跑核验，会看到 K32（`report.md` 未生成）的 minor——minor 不影响 `status`，但会让 `checks_passed` 少 1。
 
 ---
 
